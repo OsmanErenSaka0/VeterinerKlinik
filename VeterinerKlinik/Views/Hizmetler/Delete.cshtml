@@ -1,0 +1,31 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-4">
+                <h2 class="card-title text-danger mb-3">Hizmeti Sil</h2>
+                <p><strong>@Model.Ad</strong> hizmetini silmek istediğinize emin misiniz?</p>
+                <p class="text-muted small">Eğer bu hizmete bağlı geçmiş veya aktif randevular varsa kayıt silinmez, otomatik olarak pasif duruma alınır.</p>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Süre</dt>
+                    <dd class="col-sm-8">@Model.SureDakika dakika</dd>
+                    <dt class="col-sm-4">Ücret</dt>
+                    <dd class="col-sm-8">@Model.Ucret.ToString("N2") TL</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,36 @@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik Bilgileri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Klinik Bilgileri</h2>
+    @if (User.IsInRole(AppRoles.Admin))
+    {
+        <a asp-action="Edit" class="btn btn-primary">Bilgileri Düzenle</a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] is string msg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @msg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h4 class="card-title text-primary mb-3">@Model.Ad</h4>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Adres</dt>
+            <dd class="col-sm-9">@Model.Adres</dd>
+
+            <dt class="col-sm-3">Telefon</dt>
+            <dd class="col-sm-9">@Model.Telefon</dd>
+
+            <dt class="col-sm-3">Çalışma Saatleri</dt>
+            <dd class="col-sm-9">@Model.AcilisSaati.ToString(@"hh\:mm") - @Model.KapanisSaati.ToString(@"hh\:mm")</dd>
+        </dl>
+    </div>
+</div>

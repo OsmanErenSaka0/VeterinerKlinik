@@ -1,14 +1,28 @@
-using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController(ApplicationDbContext context) : Controller
     {
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var viewModel = new HomeIndexViewModel
+            {
+                Klinik = await context.Klinikler.AsNoTracking().FirstOrDefaultAsync(),
+                Hizmetler = await context.Hizmetler
+                    .AsNoTracking()
+                    .Where(h => h.AktifMi)
+                    .OrderBy(h => h.Ad)
+                    .Take(6)
+                    .ToListAsync(),
+                AktifVeterinerSayisi = await context.Veterinerler.CountAsync(v => v.AktifMi)
+            };
+
+            return View(viewModel);
         }
 
         public IActionResult Privacy()

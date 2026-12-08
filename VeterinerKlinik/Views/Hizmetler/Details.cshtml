@@ -1,0 +1,55 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Detayı";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h2 class="card-title mb-1">@Model.Ad</h2>
+                @if (Model.AktifMi)
+                {
+                    <span class="badge bg-success">Aktif</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Pasif</span>
+                }
+            </div>
+            <div class="fs-5 fw-bold text-primary">@Model.Ucret.ToString("N2") TL</div>
+        </div>
+
+        <p class="text-muted">@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "Açıklama girilmemiş." : Model.Aciklama)</p>
+
+        <dl class="row mb-4">
+            <dt class="col-sm-3">Tahmini Süre</dt>
+            <dd class="col-sm-9">@Model.SureDakika dakika</dd>
+
+            <dt class="col-sm-3">Bu Hizmeti Veren Hekimler</dt>
+            <dd class="col-sm-9">
+                @if (Model.VeterinerHizmetler.Any())
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var vh in Model.VeterinerHizmetler.Where(x => x.Veteriner != null && x.Veteriner.AktifMi))
+                        {
+                            <li>Dr. @vh.Veteriner!.User?.AdSoyad (@vh.Veteriner.UzmanlikAlani)</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <span class="text-muted">Henüz hekim atanmamış.</span>
+                }
+            </dd>
+        </dl>
+
+        <div class="d-flex gap-2">
+            @if (User.IsInRole(AppRoles.Admin))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+            }
+            <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+        </div>
+    </div>
+</div>

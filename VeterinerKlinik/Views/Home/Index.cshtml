@@ -1,8 +1,65 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
+    <div class="container-fluid py-2">
+        <h1 class="display-6 fw-bold text-primary">
+            @(Model.Klinik?.Ad ?? "PatiDost Veteriner Kliniği")
+        </h1>
+        <p class="col-md-9 fs-5 text-muted">
+            Evcil dostlarınızın sağlığı, aşı takibi ve muayene randevuları için güvenilir veteriner hekimlik hizmeti.
+        </p>
+
+        @if (Model.Klinik != null)
+        {
+            <div class="d-flex flex-wrap gap-3 text-secondary small mb-3">
+                <span><strong>Adres:</strong> @Model.Klinik.Adres</span>
+                <span><strong>Telefon:</strong> @Model.Klinik.Telefon</span>
+                <span><strong>Çalışma Saatleri:</strong> @Model.Klinik.AcilisSaati.ToString(@"hh\:mm") - @Model.Klinik.KapanisSaati.ToString(@"hh\:mm")</span>
+                <span><strong>Aktif Hekim:</strong> @Model.AktifVeterinerSayisi</span>
+            </div>
+        }
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-primary">Hizmetlerimizi İncele</a>
+            <a asp-controller="Klinik" asp-action="Index" class="btn btn-outline-secondary">Klinik Bilgileri</a>
+        </div>
+    </div>
 </div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Öne Çıkan Hizmetlerimiz</h3>
+    <a asp-controller="Hizmetler" asp-action="Index" class="text-decoration-none">Tümünü Gör &rarr;</a>
+</div>
+
+@if (!Model.Hizmetler.Any())
+{
+    <div class="alert alert-info">Henüz aktif hizmet bulunmamaktadır.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var hizmet in Model.Hizmetler)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@hizmet.Ad</h5>
+                        <p class="card-text text-muted flex-grow-1">
+                            @(string.IsNullOrWhiteSpace(hizmet.Aciklama) ? "Detaylı bilgi için inceleyin." : hizmet.Aciklama)
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                            <span class="badge bg-light text-dark border">@hizmet.SureDakika dk</span>
+                            <span class="fw-bold text-primary">@hizmet.Ucret.ToString("N2") TL</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0 pb-3">
+                        <a asp-controller="Hizmetler" asp-action="Details" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-primary w-100">Detayları Gör</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
