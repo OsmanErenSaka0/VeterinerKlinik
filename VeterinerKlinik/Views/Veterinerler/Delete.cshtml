@@ -1,0 +1,31 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Veteriner Hekim Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-4">
+                <h2 class="card-title text-danger mb-3">Veteriner Hekimi Sil</h2>
+                <p><strong>Dr. @Model.User?.AdSoyad</strong> kaydını silmek istediğinize emin misiniz?</p>
+                <p class="text-muted small">Eğer bu hekime ait geçmiş veya aktif randevular varsa kayıt silinmez, otomatik olarak pasif duruma alınır.</p>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Uzmanlık Alanı</dt>
+                    <dd class="col-sm-8">@Model.UzmanlikAlani</dd>
+                    <dt class="col-sm-4">E-posta</dt>
+                    <dd class="col-sm-8">@Model.User?.Email</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

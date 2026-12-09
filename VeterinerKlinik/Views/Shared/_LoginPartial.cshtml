@@ -2,7 +2,7 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav align-items-center">
+<ul class="navbar-nav align-items-center gap-1">
 @if (SignInManager.IsSignedIn(User))
 {
     var currentUser = await UserManager.GetUserAsync(User);
@@ -12,23 +12,23 @@
         : "Üye";
 
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Hesabım">
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Hesabım">
             Merhaba, @displayName <span class="badge bg-secondary ms-1">@roleLabel</span>
         </a>
     </li>
     <li class="nav-item">
         <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button type="submit" class="nav-link btn btn-link text-dark">Çıkış Yap</button>
+            <button type="submit" class="nav-link btn btn-link">Çıkış Yap</button>
         </form>
     </li>
 }
 else
 {
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Kayıt Ol</a>
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Kayıt Ol</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
     </li>
 }
 </ul>

@@ -59,16 +59,23 @@ namespace VeterinerKlinik.Data
                 phoneNumber: "05550000004",
                 role: AppRoles.Uye);
 
-            if (!await context.Klinikler.AnyAsync())
+            // Tek klinik kaydını oluştur; eski isim kayıtlıysa SakaVet olarak güncelle.
+            var mevcutKlinik = await context.Klinikler.FirstOrDefaultAsync();
+            if (mevcutKlinik == null)
             {
                 context.Klinikler.Add(new Klinik
                 {
-                    Ad = "PatiDost Veteriner Kliniği",
+                    Ad = "SakaVet Veteriner Kliniği",
                     Adres = "Kemalpaşa Mah. Üniversite Cad. No:42 Serdivan / Sakarya",
                     Telefon = "0264 555 01 01",
                     AcilisSaati = new TimeSpan(9, 0, 0),
                     KapanisSaati = new TimeSpan(18, 0, 0)
                 });
+                await context.SaveChangesAsync();
+            }
+            else if (mevcutKlinik.Ad == "PatiDost Veteriner Kliniği")
+            {
+                mevcutKlinik.Ad = "SakaVet Veteriner Kliniği";
                 await context.SaveChangesAsync();
             }
 

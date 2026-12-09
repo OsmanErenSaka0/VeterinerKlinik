@@ -1,0 +1,129 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@model Veteriner
+@{
+    ViewData["Title"] = $"Dr. {Model.User?.AdSoyad}";
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var isOwnProfile = User.IsInRole(AppRoles.Veteriner) && UserManager.GetUserId(User) == Model.UserId;
+    var musaitlikMap = Model.Musaitlikler.ToDictionary(m => m.Gun);
+}
+
+@if (TempData["SuccessMessage"] is string msg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @msg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <h2 class="card-title mb-1">Dr. @Model.User?.AdSoyad</h2>
+                <span class="badge bg-primary-subtle text-primary-emphasis border me-1">@Model.UzmanlikAlani</span>
+                @if (Model.AktifMi)
+                {
+                    <span class="badge bg-success">Aktif</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Pasif</span>
+                }
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @if (isAdmin || isOwnProfile)
+                {
+                    <a asp-action="Musaitlik" asp-route-id="@Model.Id" class="btn btn-success btn-sm">Çalışma Saatlerini Düzenle</a>
+                }
+                @if (isAdmin)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Hekimi Düzenle</a>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+            </div>
+        </div>
+
+        <p class="text-muted mb-3">
+            @(string.IsNullOrWhiteSpace(Model.Biyografi) ? "Biyografi bilgisi girilmemiş." : Model.Biyografi)
+        </p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.User?.Email) || !string.IsNullOrWhiteSpace(Model.User?.PhoneNumber))
+        {
+            <div class="small text-muted mb-3">
+                @if (!string.IsNullOrWhiteSpace(Model.User?.Email))
+                {
+                    <span class="me-3"><strong>E-posta:</strong> @Model.User.Email</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.User?.PhoneNumber))
+                {
+                    <span><strong>Telefon:</strong> @Model.User.PhoneNumber</span>
+                }
+            </div>
+        }
+
+        <h5 class="mt-4 mb-2">Verebildiği Hizmetler</h5>
+        @if (Model.VeterinerHizmetler.Any(vh => vh.Hizmet != null && vh.Hizmet.AktifMi))
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var vh in Model.VeterinerHizmetler.Where(x => x.Hizmet != null && x.Hizmet.AktifMi))
+                {
+                    <a asp-controller="Hizmetler" asp-action="Details" asp-route-id="@vh.HizmetId"
+                       class="badge bg-body-secondary text-body border text-decoration-none p-2">
+                        @vh.Hizmet!.Ad (@vh.Hizmet.SureDakika dk · @vh.Hizmet.Ucret.ToString("N2") TL)
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted small mb-0">Bu hekim için henüz aktif hizmet tanımlanmamış.</p>
+        }
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h5 class="card-title mb-3">Haftalık Çalışma ve Müsaitlik Saatleri</h5>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Gün</th>
+                        <th>Durum</th>
+                        <th>Çalışma Saatleri</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var gun in GunHelper.HaftaSirasi)
+                    {
+                        var hasKayit = musaitlikMap.TryGetValue(gun, out var kayit) && kayit.MusaitMi;
+                        <tr>
+                            <td class="fw-semibold">@GunHelper.TurkceAd(gun)</td>
+                            <td>
+                                @if (hasKayit)
+                                {
+                                    <span class="badge bg-success">Müsait</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Kapalı / İzinli</span>
+                                }
+                            </td>
+                            <td>
+                                @if (hasKayit && kayit != null)
+                                {
+                                    <span>@kayit.BaslangicSaati.ToString(@"hh\:mm") - @kayit.BitisSaati.ToString(@"hh\:mm")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

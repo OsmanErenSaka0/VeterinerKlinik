@@ -3,10 +3,10 @@
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-body-tertiary border">
     <div class="container-fluid py-2">
         <h1 class="display-6 fw-bold text-primary">
-            @(Model.Klinik?.Ad ?? "PatiDost Veteriner Kliniği")
+            @(Model.Klinik?.Ad ?? "SakaVet Veteriner Kliniği")
         </h1>
         <p class="col-md-9 fs-5 text-muted">
             Evcil dostlarınızın sağlığı, aşı takibi ve muayene randevuları için güvenilir veteriner hekimlik hizmeti.
@@ -24,6 +24,7 @@
 
         <div class="d-flex flex-wrap gap-2">
             <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-primary">Hizmetlerimizi İncele</a>
+            <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-primary">Hekimlerimiz</a>
             <a asp-controller="Klinik" asp-action="Index" class="btn btn-outline-secondary">Klinik Bilgileri</a>
         </div>
     </div>
@@ -51,7 +52,7 @@ else
                             @(string.IsNullOrWhiteSpace(hizmet.Aciklama) ? "Detaylı bilgi için inceleyin." : hizmet.Aciklama)
                         </p>
                         <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
-                            <span class="badge bg-light text-dark border">@hizmet.SureDakika dk</span>
+                            <span class="badge bg-body-secondary text-body border">@hizmet.SureDakika dk</span>
                             <span class="fw-bold text-primary">@hizmet.Ucret.ToString("N2") TL</span>
                         </div>
                     </div>

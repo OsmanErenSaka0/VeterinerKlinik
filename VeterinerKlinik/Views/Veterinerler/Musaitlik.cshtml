@@ -1,0 +1,73 @@
+@model VeterinerMusaitlikViewModel
+@{
+    ViewData["Title"] = $"Çalışma Saatleri - Dr. {Model.VeterinerAdSoyad}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="card-title mb-1">Çalışma ve Müsaitlik Saatleri</h2>
+                        <p class="text-muted mb-0">
+                            <strong>Dr. @Model.VeterinerAdSoyad</strong> · Klinik saatleri:
+                            @Model.KlinikAcilisSaati.ToString(@"hh\:mm") - @Model.KlinikKapanisSaati.ToString(@"hh\:mm")
+                        </p>
+                    </div>
+                    <a asp-action="Details" asp-route-id="@Model.VeterinerId" class="btn btn-outline-secondary btn-sm">Hekim Detayına Dön</a>
+                </div>
+
+                <form asp-action="Musaitlik" method="post">
+                    <input type="hidden" asp-for="VeterinerId" />
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Gün</th>
+                                    <th>Müsait</th>
+                                    <th>Başlangıç Saati</th>
+                                    <th>Bitiş Saati</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var i = 0; i < Model.Gunler.Count; i++)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">
+                                            @Model.Gunler[i].GunAdi
+                                            <input type="hidden" asp-for="Gunler[i].Gun" />
+                                            <input type="hidden" asp-for="Gunler[i].GunAdi" />
+                                        </td>
+                                        <td>
+                                            <div class="form-check form-switch">
+                                                <input asp-for="Gunler[i].MusaitMi" class="form-check-input" />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <input asp-for="Gunler[i].BaslangicSaati" type="time" class="form-control form-control-sm" />
+                                        </td>
+                                        <td>
+                                            <input asp-for="Gunler[i].BitisSaati" type="time" class="form-control form-control-sm" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary">Saatleri Kaydet</button>
+                        <a asp-action="Details" asp-route-id="@Model.VeterinerId" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

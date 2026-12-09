@@ -5,12 +5,13 @@ using VeterinerKlinik.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Bağımlılıkları (veritabanı, kimlik doğrulama ve MVC) servis konteynerine ekle.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
+// Kimlik doğrulama, şifre politikası ve rol desteği yapılandırması.
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
@@ -26,12 +27,13 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+// Uygulama başlarken migration ve başlangıç verilerini (Seed Data) uygula.
 using (var scope = app.Services.CreateScope())
 {
     await SeedData.InitializeAsync(scope.ServiceProvider);
 }
 
-// Configure the HTTP request pipeline.
+// HTTP istek hattını (middleware pipeline) yapılandır.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -39,7 +41,7 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    // Varsayılan HSTS süresi 30 gündür; üretim ortamına göre değiştirilebilir.
     app.UseHsts();
 }
 
