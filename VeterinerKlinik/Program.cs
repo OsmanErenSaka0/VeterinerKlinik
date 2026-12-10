@@ -46,6 +46,8 @@ else
 }
 
 app.UseHttpsRedirection();
+// Çalışma zamanında yüklenen kullanıcı fotoğraflarının (wwwroot/uploads) sunulması için gerekli.
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();

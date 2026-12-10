@@ -19,6 +19,7 @@ namespace VeterinerKlinik.Controllers
                     .OrderBy(h => h.Ad)
                     .Take(6)
                     .ToListAsync(),
+                AktifHizmetSayisi = await context.Hizmetler.CountAsync(h => h.AktifMi),
                 AktifVeterinerSayisi = await context.Veterinerler.CountAsync(v => v.AktifMi)
             };
 

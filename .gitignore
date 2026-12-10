@@ -70,3 +70,7 @@ secrets.json
 
 # ASP.NET Core Scaffolding
 ScaffoldingReadMe.txt
+
+# Yüklenen yerel kullanıcı fotoğrafları
+**/wwwroot/uploads/
+

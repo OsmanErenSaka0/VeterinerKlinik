@@ -41,6 +41,18 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Klinik" asp-action="Index">Klinik</a>
                         </li>
+                        @if (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Veteriner))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Uyeler" asp-action="Index">Üyeler</a>
+                            </li>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+                            </li>
+                        }
                         @if (User.IsInRole(AppRoles.Veteriner))
                         {
                             <li class="nav-item">

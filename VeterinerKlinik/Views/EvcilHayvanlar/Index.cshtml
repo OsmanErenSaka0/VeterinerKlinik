@@ -1,0 +1,125 @@
+@model IEnumerable<EvcilHayvan>
+@{
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var isVeteriner = User.IsInRole(AppRoles.Veteriner);
+    var isStaff = isAdmin || isVeteriner;
+    var canCreate = isAdmin || User.IsInRole(AppRoles.Uye);
+    ViewData["Title"] = isStaff ? "Evcil Hayvanlar" : "Evcil Hayvanlarım";
+    var turler = ViewBag.Turler as List<string> ?? new List<string>();
+    var seciliTur = ViewBag.SeciliTur as string;
+    var arama = ViewBag.Arama as string;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="mb-0">@ViewData["Title"]</h2>
+    @if (canCreate)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Evcil Hayvan Ekle</a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] is string msg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @msg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] is string err)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @err
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="arama" value="@arama" class="form-control"
+               placeholder="@(isStaff ? "Hayvan adı, ırk veya sahip adı ara..." : "Hayvan adı veya ırk ara...")" />
+    </div>
+    <div class="col-md-4">
+        <select name="tur" class="form-select">
+            <option value="">Tüm Türler</option>
+            @foreach (var t in turler)
+            {
+                <option value="@t" selected="@(t == seciliTur)">@t</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filtrele</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @(isStaff ? "Kriterlere uygun evcil hayvan kaydı bulunamadı." : "Henüz kayıtlı bir evcil hayvanınız bulunmamaktadır. Yeni bir dostunuzu ekleyebilirsiniz.")
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var pet in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrWhiteSpace(pet.FotografYolu))
+                    {
+                        <div class="pet-photo-frame pet-photo-frame-card card-img-top">
+                            <img src="@pet.FotografYolu" alt="@pet.Ad" class="pet-photo-img" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="pet-photo-frame pet-photo-frame-card text-muted card-img-top">
+                            <div class="text-center">
+                                <div class="fs-1">🐾</div>
+                                <small>Fotoğraf eklenmemiş</small>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">@pet.Ad</h5>
+                            <span class="badge bg-primary-subtle text-primary-emphasis border">@pet.Tur</span>
+                        </div>
+
+                        <ul class="list-unstyled small text-muted mb-3 flex-grow-1">
+                            @if (!string.IsNullOrWhiteSpace(pet.Irk))
+                            {
+                                <li><strong>Irk:</strong> @pet.Irk</li>
+                            }
+                            @if (pet.DogumTarihi.HasValue)
+                            {
+                                <li><strong>Doğum Tarihi:</strong> @pet.DogumTarihi.Value.ToString("dd.MM.yyyy")</li>
+                            }
+                            @if (pet.Kilo.HasValue)
+                            {
+                                <li><strong>Kilo:</strong> @pet.Kilo.Value.ToString("N2") kg</li>
+                            }
+                            @if (isStaff && pet.Sahip != null)
+                            {
+                                <li><strong>Sahibi:</strong> @pet.Sahip.AdSoyad</li>
+                            }
+                            <li><strong>Aşı Kaydı:</strong> @pet.AsiKayitlari.Count adet</li>
+                        </ul>
+                    </div>
+
+                    <div class="card-footer bg-transparent d-flex flex-wrap gap-2">
+                        <a asp-action="Details" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-info">Detay</a>
+                        @if (canCreate)
+                        {
+                            <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

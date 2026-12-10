@@ -1,0 +1,158 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = $"{Model.Ad} - Evcil Hayvan Detayı";
+    var canModify = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Uye);
+}
+
+@if (TempData["SuccessMessage"] is string msg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @msg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] is string err)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @err
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="row g-0">
+        <div class="col-md-4">
+            @if (!string.IsNullOrWhiteSpace(Model.FotografYolu))
+            {
+                <div class="pet-photo-frame pet-photo-frame-detail rounded-start h-100">
+                    <img src="@Model.FotografYolu" alt="@Model.Ad" class="pet-photo-img" />
+                </div>
+            }
+            else
+            {
+                <div class="pet-photo-frame pet-photo-frame-detail text-muted rounded-start h-100">
+                    <div class="text-center">
+                        <div class="display-4">🐾</div>
+                        <small>Fotoğraf yok</small>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h2 class="card-title mb-1">@Model.Ad</h2>
+                        <span class="badge bg-primary-subtle text-primary-emphasis border">@Model.Tur</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (canModify)
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+                        }
+                        @if (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Veteriner))
+                        {
+                            <a asp-controller="Uyeler" asp-action="Index" class="btn btn-outline-secondary btn-sm">Üyelere Dön</a>
+                        }
+                        else
+                        {
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+                        }
+                    </div>
+                </div>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Sahibi</dt>
+                    <dd class="col-sm-8">@(Model.Sahip?.AdSoyad ?? "-") (@Model.Sahip?.Email)</dd>
+
+                    <dt class="col-sm-4">Irk</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Irk) ? "-" : Model.Irk)</dd>
+
+                    <dt class="col-sm-4">Doğum Tarihi</dt>
+                    <dd class="col-sm-8">@(Model.DogumTarihi.HasValue ? Model.DogumTarihi.Value.ToString("dd.MM.yyyy") : "-")</dd>
+
+                    <dt class="col-sm-4">Kilo</dt>
+                    <dd class="col-sm-8">@(Model.Kilo.HasValue ? $"{Model.Kilo.Value:N2} kg" : "-")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Aşı Geçmişi (@Model.AsiKayitlari.Count)</h5>
+                @if (!Model.AsiKayitlari.Any())
+                {
+                    <p class="text-muted small mb-0">Henüz aşı kaydı bulunmuyor.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Aşı</th>
+                                    <th>Yapıldığı Tarih</th>
+                                    <th>Sonraki Doz</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var asi in Model.AsiKayitlari)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@asi.AsiAdi</td>
+                                        <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                        <td>@(asi.SonrakiDozTarihi.HasValue ? asi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") : "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Randevu Geçmişi (@Model.Randevular.Count)</h5>
+                @if (!Model.Randevular.Any())
+                {
+                    <p class="text-muted small mb-0">Henüz randevu kaydı bulunmuyor.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>Hizmet</th>
+                                    <th>Hekim</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model.Randevular)
+                                {
+                                    <tr>
+                                        <td>@r.BaslangicTarihiSaati.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td>@r.Hizmet?.Ad</td>
+                                        <td>Dr. @r.Veteriner?.User?.AdSoyad</td>
+                                        <td><span class="badge bg-secondary">@r.Durum</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

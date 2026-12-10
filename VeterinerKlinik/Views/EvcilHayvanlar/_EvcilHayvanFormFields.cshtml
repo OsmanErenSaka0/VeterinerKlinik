@@ -1,0 +1,108 @@
+@model EvcilHayvanFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+@if (User.IsInRole(AppRoles.Admin))
+{
+    <div class="mb-3">
+        <label asp-for="SahipId" class="form-label"></label>
+        <select asp-for="SahipId" asp-items="Model.Uyeler" class="form-select">
+            <option value="">-- Üye Seçiniz --</option>
+        </select>
+        <span asp-validation-for="SahipId" class="text-danger"></span>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" placeholder="Örn: Pamuk" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Tur" class="form-label"></label>
+        <input asp-for="Tur" class="form-control" list="turListesi" placeholder="Örn: Kedi, Köpek, Kuş..." />
+        <datalist id="turListesi">
+            <option value="Kedi"></option>
+            <option value="Köpek"></option>
+            <option value="Kuş"></option>
+            <option value="Tavşan"></option>
+            <option value="Hamster"></option>
+            <option value="Diğer"></option>
+        </datalist>
+        <span asp-validation-for="Tur" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" placeholder="Örn: Tekir, Golden" />
+        <span asp-validation-for="Irk" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input asp-for="DogumTarihi" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Kilo" class="form-label"></label>
+        <input asp-for="Kilo" type="number" step="0.01" min="0.05" max="500" class="form-control" />
+        <span asp-validation-for="Kilo" class="text-danger"></span>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.MevcutFotografYolu))
+{
+    <div class="mb-3">
+        <label class="form-label d-block">Mevcut Fotoğraf</label>
+        <div class="pet-photo-frame pet-photo-frame-preview mb-2">
+            <img src="@Model.MevcutFotografYolu" alt="@Model.Ad" class="pet-photo-img" />
+        </div>
+        <div class="form-check">
+            <input asp-for="FotografSil" class="form-check-input" />
+            <label asp-for="FotografSil" class="form-check-label"></label>
+        </div>
+    </div>
+}
+
+<div class="mb-4">
+    <label asp-for="Fotograf" class="form-label"></label>
+    <input asp-for="Fotograf" type="file" id="petPhotoInput" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+    <span asp-validation-for="Fotograf" class="text-danger"></span>
+
+    <div id="petPhotoPreviewWrapper" class="mt-3 d-none">
+        <small class="text-muted d-block mb-1">Seçilen Fotoğraf Önizlemesi</small>
+        <div class="pet-photo-frame pet-photo-frame-preview">
+            <img id="petPhotoPreviewImg" src="#" alt="Önizleme" class="pet-photo-img" />
+        </div>
+    </div>
+</div>
+
+<script>
+    // Seçilen fotoğrafı çerçeveye kırpılmadan sığacak şekilde anlık önizle.
+    (function () {
+        var input = document.getElementById("petPhotoInput");
+        var wrapper = document.getElementById("petPhotoPreviewWrapper");
+        var img = document.getElementById("petPhotoPreviewImg");
+        if (!input || !wrapper || !img) {
+            return;
+        }
+
+        input.addEventListener("change", function () {
+            var file = input.files && input.files[0];
+            if (!file) {
+                wrapper.classList.add("d-none");
+                img.removeAttribute("src");
+                return;
+            }
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                img.src = e.target.result;
+                wrapper.classList.remove("d-none");
+            };
+            reader.readAsDataURL(file);
+        });
+    })();
+</script>

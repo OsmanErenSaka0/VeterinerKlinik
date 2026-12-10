@@ -32,33 +32,6 @@ namespace VeterinerKlinik.Data
                 phoneNumber: "05550000001",
                 role: AppRoles.Admin);
 
-            var vetUser1 = await EnsureUserAsync(
-                userManager,
-                email: "dr.ayse@veterinerklinik.com",
-                password: "sau",
-                ad: "Ayşe",
-                soyad: "Yılmaz",
-                phoneNumber: "05550000002",
-                role: AppRoles.Veteriner);
-
-            var vetUser2 = await EnsureUserAsync(
-                userManager,
-                email: "dr.mehmet@veterinerklinik.com",
-                password: "sau",
-                ad: "Mehmet",
-                soyad: "Demir",
-                phoneNumber: "05550000003",
-                role: AppRoles.Veteriner);
-
-            var memberUser = await EnsureUserAsync(
-                userManager,
-                email: "uye@veterinerklinik.com",
-                password: "sau",
-                ad: "Zeynep",
-                soyad: "Kaya",
-                phoneNumber: "05550000004",
-                role: AppRoles.Uye);
-
             // Tek klinik kaydını oluştur; eski isim kayıtlıysa SakaVet olarak güncelle.
             var mevcutKlinik = await context.Klinikler.FirstOrDefaultAsync();
             if (mevcutKlinik == null)
@@ -126,8 +99,27 @@ namespace VeterinerKlinik.Data
                 await context.SaveChangesAsync();
             }
 
+            // Örnek veteriner hekim hesapları ve çalışma saatleri yalnızca ilk kurulumda oluşturulur.
             if (!await context.Veterinerler.AnyAsync())
             {
+                var vetUser1 = await EnsureUserAsync(
+                    userManager,
+                    email: "dr.ayse@veterinerklinik.com",
+                    password: "sau",
+                    ad: "Ayşe",
+                    soyad: "Yılmaz",
+                    phoneNumber: "05550000002",
+                    role: AppRoles.Veteriner);
+
+                var vetUser2 = await EnsureUserAsync(
+                    userManager,
+                    email: "dr.mehmet@veterinerklinik.com",
+                    password: "sau",
+                    ad: "Mehmet",
+                    soyad: "Demir",
+                    phoneNumber: "05550000003",
+                    role: AppRoles.Veteriner);
+
                 var hizmetler = await context.Hizmetler.ToDictionaryAsync(h => h.Ad, h => h.Id);
 
                 var vet1 = new Veteriner
@@ -161,8 +153,18 @@ namespace VeterinerKlinik.Data
                 await context.SaveChangesAsync();
             }
 
+            // Örnek üye ve evcil hayvan kayıtları yalnızca ilk kurulumda oluşturulur.
             if (!await context.EvcilHayvanlar.AnyAsync())
             {
+                var memberUser = await EnsureUserAsync(
+                    userManager,
+                    email: "uye@veterinerklinik.com",
+                    password: "sau",
+                    ad: "Zeynep",
+                    soyad: "Kaya",
+                    phoneNumber: "05550000004",
+                    role: AppRoles.Uye);
+
                 var pet1 = new EvcilHayvan
                 {
                     SahipId = memberUser.Id,

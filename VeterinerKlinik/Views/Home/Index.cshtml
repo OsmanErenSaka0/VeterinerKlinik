@@ -3,29 +3,75 @@
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="p-4 p-md-5 mb-4 rounded-3 bg-body-tertiary border">
-    <div class="container-fluid py-2">
-        <h1 class="display-6 fw-bold text-primary">
-            @(Model.Klinik?.Ad ?? "SakaVet Veteriner Kliniği")
-        </h1>
-        <p class="col-md-9 fs-5 text-muted">
-            Evcil dostlarınızın sağlığı, aşı takibi ve muayene randevuları için güvenilir veteriner hekimlik hizmeti.
-        </p>
+<div class="p-4 p-lg-5 mb-4 rounded-3 bg-body-tertiary border">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge bg-primary-subtle text-primary-emphasis border mb-2">Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            <h1 class="display-6 fw-bold text-primary mb-3">
+                @(Model.Klinik?.Ad ?? "SakaVet Veteriner Kliniği")
+            </h1>
+            <p class="fs-5 text-muted mb-4">
+                Evcil dostlarınızın muayene randevuları, aşı takvimi ve sağlık geçmişi tek çatı altında güvende.
+            </p>
 
-        @if (Model.Klinik != null)
-        {
-            <div class="d-flex flex-wrap gap-3 text-secondary small mb-3">
-                <span><strong>Adres:</strong> @Model.Klinik.Adres</span>
-                <span><strong>Telefon:</strong> @Model.Klinik.Telefon</span>
-                <span><strong>Çalışma Saatleri:</strong> @Model.Klinik.AcilisSaati.ToString(@"hh\:mm") - @Model.Klinik.KapanisSaati.ToString(@"hh\:mm")</span>
-                <span><strong>Aktif Hekim:</strong> @Model.AktifVeterinerSayisi</span>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">Hemen Üye Ol</a>
+                    <a asp-area="Identity" asp-page="/Account/Login" class="text-decoration-none">Zaten hesabınız var mı? Giriş yapın &rarr;</a>
+                </div>
+            }
+            else if (User.IsInRole(AppRoles.Admin))
+            {
+                <a asp-controller="Klinik" asp-action="Edit" class="btn btn-primary btn-lg">Klinik Ayarlarını Yönet</a>
+            }
+            else if (User.IsInRole(AppRoles.Veteriner))
+            {
+                <a asp-controller="Veterinerler" asp-action="CalismaSaatlerim" class="btn btn-primary btn-lg">Çalışma Saatlerimi Yönet</a>
+            }
+            else
+            {
+                <a asp-controller="EvcilHayvanlar" asp-action="Create" class="btn btn-primary btn-lg">+ Yeni Evcil Hayvan Ekle</a>
+            }
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-semibold mb-3">Klinik Özeti</h5>
+
+                    <div class="row g-2 mb-3 text-center">
+                        <div class="col-6">
+                            <div class="p-3 rounded bg-body-secondary border">
+                                <div class="fs-4 fw-bold text-primary">@Model.AktifHizmetSayisi</div>
+                                <div class="small text-muted">Aktif Hizmet</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded bg-body-secondary border">
+                                <div class="fs-4 fw-bold text-primary">@Model.AktifVeterinerSayisi</div>
+                                <div class="small text-muted">Uzman Hekim</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.Klinik != null)
+                    {
+                        <ul class="list-unstyled small text-muted mb-0">
+                            <li class="mb-2">
+                                <strong>Çalışma Saatleri:</strong>
+                                @Model.Klinik.AcilisSaati.ToString(@"hh\:mm") - @Model.Klinik.KapanisSaati.ToString(@"hh\:mm")
+                            </li>
+                            <li class="mb-2">
+                                <strong>Telefon:</strong> @Model.Klinik.Telefon
+                            </li>
+                            <li>
+                                <strong>Adres:</strong> @Model.Klinik.Adres
+                            </li>
+                        </ul>
+                    }
+                </div>
             </div>
-        }
-
-        <div class="d-flex flex-wrap gap-2">
-            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-primary">Hizmetlerimizi İncele</a>
-            <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-primary">Hekimlerimiz</a>
-            <a asp-controller="Klinik" asp-action="Index" class="btn btn-outline-secondary">Klinik Bilgileri</a>
         </div>
     </div>
 </div>
