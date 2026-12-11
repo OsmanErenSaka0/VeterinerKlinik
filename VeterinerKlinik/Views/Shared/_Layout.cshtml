@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - SakaVet</title>
+    <link rel="icon" type="image/png" href="~/images/sakavet-logo-light.png" />
     <script>
         // Sayfa çizilmeden önce kayıtlı temayı uygula (beyaz parlamayı önler).
         (function () {
@@ -22,7 +23,11 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm bg-body-tertiary border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand fw-bold text-primary" asp-area="" asp-controller="Home" asp-action="Index">SakaVet</a>
+                <a class="navbar-brand fw-bold text-primary d-inline-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/sakavet-logo-light.png" alt="SakaVet" class="brand-logo brand-logo-light" />
+                    <img src="~/images/sakavet-logo-dark.png" alt="SakaVet" class="brand-logo brand-logo-dark" />
+                    <span>SakaVet</span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
@@ -46,11 +51,17 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Uyeler" asp-action="Index">Üyeler</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index">Randevular</a>
+                            </li>
                         }
                         else if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index">Randevularım</a>
                             </li>
                         }
                         @if (User.IsInRole(AppRoles.Veteriner))

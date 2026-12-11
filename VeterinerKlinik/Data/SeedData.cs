@@ -156,7 +156,7 @@ namespace VeterinerKlinik.Data
             // Örnek üye ve evcil hayvan kayıtları yalnızca ilk kurulumda oluşturulur.
             if (!await context.EvcilHayvanlar.AnyAsync())
             {
-                var memberUser = await EnsureUserAsync(
+                var memberUser1 = await EnsureUserAsync(
                     userManager,
                     email: "uye@veterinerklinik.com",
                     password: "sau",
@@ -165,9 +165,18 @@ namespace VeterinerKlinik.Data
                     phoneNumber: "05550000004",
                     role: AppRoles.Uye);
 
+                var memberUser2 = await EnsureUserAsync(
+                    userManager,
+                    email: "uye2@veterinerklinik.com",
+                    password: "sau",
+                    ad: "Mert",
+                    soyad: "Arslan",
+                    phoneNumber: "05550000005",
+                    role: AppRoles.Uye);
+
                 var pet1 = new EvcilHayvan
                 {
-                    SahipId = memberUser.Id,
+                    SahipId = memberUser1.Id,
                     Ad = "Pamuk",
                     Tur = "Kedi",
                     Irk = "Tekir",
@@ -177,7 +186,7 @@ namespace VeterinerKlinik.Data
 
                 var pet2 = new EvcilHayvan
                 {
-                    SahipId = memberUser.Id,
+                    SahipId = memberUser1.Id,
                     Ad = "Karabaş",
                     Tur = "Köpek",
                     Irk = "Golden Retriever",
@@ -185,7 +194,37 @@ namespace VeterinerKlinik.Data
                     Kilo = 28.5m
                 };
 
-                context.EvcilHayvanlar.AddRange(pet1, pet2);
+                var pet3 = new EvcilHayvan
+                {
+                    SahipId = memberUser2.Id,
+                    Ad = "Maviş",
+                    Tur = "Kuş",
+                    Irk = "Muhabbet Kuşu",
+                    DogumTarihi = new DateTime(2024, 8, 2),
+                    Kilo = 0.08m
+                };
+
+                var pet4 = new EvcilHayvan
+                {
+                    SahipId = memberUser2.Id,
+                    Ad = "Tarçın",
+                    Tur = "Tavşan",
+                    Irk = "Hollanda Lop",
+                    DogumTarihi = new DateTime(2024, 1, 20),
+                    Kilo = 1.9m
+                };
+
+                var pet5 = new EvcilHayvan
+                {
+                    SahipId = memberUser2.Id,
+                    Ad = "Duman",
+                    Tur = "Kedi",
+                    Irk = "British Shorthair",
+                    DogumTarihi = new DateTime(2021, 11, 5),
+                    Kilo = 5.4m
+                };
+
+                context.EvcilHayvanlar.AddRange(pet1, pet2, pet3, pet4, pet5);
                 await context.SaveChangesAsync();
 
                 context.AsiKayitlari.AddRange(
@@ -204,9 +243,81 @@ namespace VeterinerKlinik.Data
                         YapildigiTarih = DateTime.Today.AddMonths(-11),
                         SonrakiDozTarihi = DateTime.Today.AddDays(15),
                         Aciklama = "Yaklaşan yıllık tekrar dozu."
+                    },
+                    new AsiKaydi
+                    {
+                        EvcilHayvanId = pet5.Id,
+                        AsiAdi = "Lösemi Aşısı",
+                        YapildigiTarih = DateTime.Today.AddMonths(-10),
+                        SonrakiDozTarihi = DateTime.Today.AddMonths(2),
+                        Aciklama = "Genel kontrol ile birlikte uygulandı."
                     }
                 );
                 await context.SaveChangesAsync();
+            }
+
+            // Örnek randevular yalnızca ilk kurulumda (tablo boşken) oluşturulur.
+            if (!await context.Randevular.AnyAsync())
+            {
+                var ilkVeteriner = await context.Veterinerler.OrderBy(v => v.Id).FirstOrDefaultAsync();
+                var genelMuayene = await context.Hizmetler.FirstOrDefaultAsync(h => h.Ad == "Genel Muayene");
+                var karmaAsi = await context.Hizmetler.FirstOrDefaultAsync(h => h.Ad == "Karma Aşı");
+                var ilkHayvanlar = await context.EvcilHayvanlar.OrderBy(e => e.Id).Take(2).ToListAsync();
+
+                if (ilkVeteriner != null && genelMuayene != null && ilkHayvanlar.Count > 0)
+                {
+                    // Önümüzdeki ilk hafta içi günü bul.
+                    var gelecekIsGunu = DateTime.Today.AddDays(1);
+                    while (gelecekIsGunu.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+                    {
+                        gelecekIsGunu = gelecekIsGunu.AddDays(1);
+                    }
+
+                    var gecmisBaslangic = DateTime.Today.AddDays(-7).AddHours(10);
+                    context.Randevular.Add(new Randevu
+                    {
+                        EvcilHayvanId = ilkHayvanlar[0].Id,
+                        VeterinerId = ilkVeteriner.Id,
+                        HizmetId = genelMuayene.Id,
+                        BaslangicTarihiSaati = gecmisBaslangic,
+                        BitisTarihiSaati = gecmisBaslangic.AddMinutes(genelMuayene.SureDakika),
+                        Ucret = genelMuayene.Ucret,
+                        Durum = RandevuDurumu.Tamamlandi,
+                        SikayetNotu = "Rutin yıllık kontrol.",
+                        MuayeneNotu = "Genel sağlık durumu iyi, kilo normal aralıkta. 6 ay sonra tekrar kontrol önerildi."
+                    });
+
+                    var onayliBaslangic = gelecekIsGunu.AddHours(10);
+                    context.Randevular.Add(new Randevu
+                    {
+                        EvcilHayvanId = ilkHayvanlar[0].Id,
+                        VeterinerId = ilkVeteriner.Id,
+                        HizmetId = karmaAsi?.Id ?? genelMuayene.Id,
+                        BaslangicTarihiSaati = onayliBaslangic,
+                        BitisTarihiSaati = onayliBaslangic.AddMinutes(karmaAsi?.SureDakika ?? genelMuayene.SureDakika),
+                        Ucret = karmaAsi?.Ucret ?? genelMuayene.Ucret,
+                        Durum = RandevuDurumu.Onaylandi,
+                        SikayetNotu = "Aşı takibi randevusu."
+                    });
+
+                    if (ilkHayvanlar.Count > 1)
+                    {
+                        var bekleyenBaslangic = gelecekIsGunu.AddHours(11);
+                        context.Randevular.Add(new Randevu
+                        {
+                            EvcilHayvanId = ilkHayvanlar[1].Id,
+                            VeterinerId = ilkVeteriner.Id,
+                            HizmetId = genelMuayene.Id,
+                            BaslangicTarihiSaati = bekleyenBaslangic,
+                            BitisTarihiSaati = bekleyenBaslangic.AddMinutes(genelMuayene.SureDakika),
+                            Ucret = genelMuayene.Ucret,
+                            Durum = RandevuDurumu.Bekliyor,
+                            SikayetNotu = "İştahsızlık ve halsizlik şikayeti."
+                        });
+                    }
+
+                    await context.SaveChangesAsync();
+                }
             }
         }
 

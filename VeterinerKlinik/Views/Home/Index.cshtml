@@ -7,9 +7,13 @@
     <div class="row align-items-center g-4">
         <div class="col-lg-7">
             <span class="badge bg-primary-subtle text-primary-emphasis border mb-2">Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
-            <h1 class="display-6 fw-bold text-primary mb-3">
-                @(Model.Klinik?.Ad ?? "SakaVet Veteriner Kliniği")
-            </h1>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <img src="~/images/sakavet-logo-light.png" alt="SakaVet Logo" class="brand-logo-hero brand-logo-light" />
+                <img src="~/images/sakavet-logo-dark.png" alt="SakaVet Logo" class="brand-logo-hero brand-logo-dark" />
+                <h1 class="display-6 fw-bold text-primary mb-0">
+                    @(Model.Klinik?.Ad ?? "SakaVet Veteriner Kliniği")
+                </h1>
+            </div>
             <p class="fs-5 text-muted mb-4">
                 Evcil dostlarınızın muayene randevuları, aşı takvimi ve sağlık geçmişi tek çatı altında güvende.
             </p>
@@ -27,11 +31,11 @@
             }
             else if (User.IsInRole(AppRoles.Veteriner))
             {
-                <a asp-controller="Veterinerler" asp-action="CalismaSaatlerim" class="btn btn-primary btn-lg">Çalışma Saatlerimi Yönet</a>
+                <a asp-controller="Randevular" asp-action="Index" class="btn btn-primary btn-lg">Randevularımı Yönet</a>
             }
             else
             {
-                <a asp-controller="EvcilHayvanlar" asp-action="Create" class="btn btn-primary btn-lg">+ Yeni Evcil Hayvan Ekle</a>
+                <a asp-controller="Randevular" asp-action="Create" class="btn btn-primary btn-lg">Hemen Randevu Al</a>
             }
         </div>
 

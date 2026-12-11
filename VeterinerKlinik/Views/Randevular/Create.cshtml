@@ -1,0 +1,195 @@
+@model RandevuCreateViewModel
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-2">@ViewData["Title"]</h2>
+                <p class="text-muted small mb-4">
+                    Hizmet, veteriner hekim ve tarih seçtiğinizde çalışma saatleri ve hizmet süresine göre yalnızca çakışmasız uygun saatler listelenir.
+                </p>
+
+                @if (!Model.EvcilHayvanlar.Any())
+                {
+                    <div class="alert alert-warning">
+                        Randevu alabilmek için önce kayıtlı bir evcil hayvanınızın olması gerekir.
+                        <a asp-controller="EvcilHayvanlar" asp-action="Create" class="alert-link ms-1">Hemen Evcil Hayvan Ekle &rarr;</a>
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="EvcilHayvanId" class="form-label"></label>
+                            <select asp-for="EvcilHayvanId" asp-items="Model.EvcilHayvanlar" class="form-select">
+                                <option value="">-- Evcil Hayvan Seçiniz --</option>
+                            </select>
+                            <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="HizmetId" class="form-label"></label>
+                                <select asp-for="HizmetId" asp-items="Model.Hizmetler" id="hizmetSelect" class="form-select">
+                                    <option value="">-- Hizmet Seçiniz --</option>
+                                </select>
+                                <span asp-validation-for="HizmetId" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="VeterinerId" class="form-label"></label>
+                                <select asp-for="VeterinerId" asp-items="Model.Veterinerler" id="veterinerSelect" class="form-select">
+                                    <option value="">-- Önce Hizmet Seçiniz --</option>
+                                </select>
+                                <span asp-validation-for="VeterinerId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-5 mb-3">
+                                <label asp-for="Tarih" class="form-label"></label>
+                                <input asp-for="Tarih" type="date" id="tarihInput" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="Tarih" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-7 mb-3">
+                                <label asp-for="Saat" class="form-label"></label>
+                                <input type="hidden" asp-for="Saat" id="saatInput" />
+                                <div id="uygunSaatlerAlani" class="d-flex flex-wrap gap-2 p-2 rounded border bg-body-tertiary min-vh-0">
+                                    @if (Model.UygunSaatler.Any())
+                                    {
+                                        foreach (var saat in Model.UygunSaatler)
+                                        {
+                                            var secili = saat == Model.Saat;
+                                            <button type="button" class="btn btn-sm @(secili ? "btn-primary" : "btn-outline-primary") slot-btn" data-saat="@saat">@saat</button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Uygun saatleri görmek için hizmet, veteriner ve tarih seçiniz.</span>
+                                    }
+                                </div>
+                                <span asp-validation-for="Saat" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="SikayetNotu" class="form-label"></label>
+                            <textarea asp-for="SikayetNotu" class="form-control" rows="3" placeholder="Varsa belirtiler veya hekime iletmek istediğiniz not..."></textarea>
+                            <span asp-validation-for="SikayetNotu" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Randevu Talebi Oluştur</button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Hizmet -> Veteriner -> Uygun Saatler kademeli seçimini yönetir.
+        (function () {
+            const hizmetSelect = document.getElementById("hizmetSelect");
+            const veterinerSelect = document.getElementById("veterinerSelect");
+            const tarihInput = document.getElementById("tarihInput");
+            const saatInput = document.getElementById("saatInput");
+            const slotAlani = document.getElementById("uygunSaatlerAlani");
+
+            if (!hizmetSelect || !veterinerSelect || !tarihInput || !saatInput || !slotAlani) {
+                return;
+            }
+
+            function bindSlotButtons() {
+                slotAlani.querySelectorAll(".slot-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        saatInput.value = btn.getAttribute("data-saat");
+                        slotAlani.querySelectorAll(".slot-btn").forEach(function (b) {
+                            b.classList.remove("btn-primary");
+                            b.classList.add("btn-outline-primary");
+                        });
+                        btn.classList.remove("btn-outline-primary");
+                        btn.classList.add("btn-primary");
+                    });
+                });
+            }
+
+            async function loadUygunSaatler() {
+                const hizmetId = hizmetSelect.value;
+                const veterinerId = veterinerSelect.value;
+                const tarih = tarihInput.value;
+
+                saatInput.value = "";
+
+                if (!hizmetId || !veterinerId || !tarih) {
+                    slotAlani.innerHTML = '<span class="text-muted small">Uygun saatleri görmek için hizmet, veteriner ve tarih seçiniz.</span>';
+                    return;
+                }
+
+                slotAlani.innerHTML = '<span class="text-muted small">Uygun saatler kontrol ediliyor...</span>';
+
+                try {
+                    const url = `/Randevular/UygunSaatler?veterinerId=${encodeURIComponent(veterinerId)}&hizmetId=${encodeURIComponent(hizmetId)}&tarih=${encodeURIComponent(tarih)}`;
+                    const res = await fetch(url);
+                    const saatler = await res.json();
+
+                    if (!saatler || saatler.length === 0) {
+                        slotAlani.innerHTML = '<span class="text-warning small">Seçilen gün için uygun randevu saati bulunmuyor. Farklı bir tarih veya hekim deneyiniz.</span>';
+                        return;
+                    }
+
+                    slotAlani.innerHTML = saatler.map(function (s) {
+                        return `<button type="button" class="btn btn-sm btn-outline-primary slot-btn" data-saat="${s}">${s}</button>`;
+                    }).join("");
+
+                    bindSlotButtons();
+                } catch {
+                    slotAlani.innerHTML = '<span class="text-danger small">Uygun saatler alınırken bir hata oluştu.</span>';
+                }
+            }
+
+            hizmetSelect.addEventListener("change", async function () {
+                const hizmetId = hizmetSelect.value;
+                saatInput.value = "";
+                veterinerSelect.innerHTML = '<option value="">Yükleniyor...</option>';
+
+                if (!hizmetId) {
+                    veterinerSelect.innerHTML = '<option value="">-- Önce Hizmet Seçiniz --</option>';
+                    await loadUygunSaatler();
+                    return;
+                }
+
+                try {
+                    const res = await fetch(`/Randevular/HizmeteGoreVeterinerler?hizmetId=${encodeURIComponent(hizmetId)}`);
+                    const vets = await res.json();
+
+                    if (!vets || vets.length === 0) {
+                        veterinerSelect.innerHTML = '<option value="">Bu hizmeti veren aktif hekim bulunamadı</option>';
+                    } else {
+                        veterinerSelect.innerHTML = '<option value="">-- Veteriner Hekim Seçiniz --</option>' +
+                            vets.map(function (v) {
+                                return `<option value="${v.id}">${v.adSoyad}</option>`;
+                            }).join("");
+                    }
+                } catch {
+                    veterinerSelect.innerHTML = '<option value="">Hekimler yüklenemedi</option>';
+                }
+
+                await loadUygunSaatler();
+            });
+
+            veterinerSelect.addEventListener("change", loadUygunSaatler);
+            tarihInput.addEventListener("change", loadUygunSaatler);
+
+            bindSlotButtons();
+        })();
+    </script>
+}

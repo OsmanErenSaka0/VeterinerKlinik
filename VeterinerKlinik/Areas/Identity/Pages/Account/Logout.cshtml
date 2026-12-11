@@ -1,0 +1,27 @@
+@page
+@model VeterinerKlinik.Areas.Identity.Pages.Account.LogoutModel
+@{
+    ViewData["Title"] = "Çıkış Yap";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm mt-3">
+            <div class="card-body p-4 text-center">
+                <h2 class="card-title mb-3">@ViewData["Title"]</h2>
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    <p class="text-muted mb-4">Oturumunuzu kapatmak için aşağıdaki butona tıklayın.</p>
+                    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                        <button type="submit" class="btn btn-primary">Çıkış Yap</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-muted mb-4">Oturumunuz başarıyla kapatıldı.</p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">Ana Sayfaya Dön</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

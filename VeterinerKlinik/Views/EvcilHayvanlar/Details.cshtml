@@ -49,6 +49,7 @@
                     <div class="d-flex flex-wrap gap-2">
                         @if (canModify)
                         {
+                            <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-success btn-sm">+ Randevu Al</a>
                             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Düzenle</a>
                             <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Sil</a>
                         }
@@ -142,10 +143,18 @@
                                 @foreach (var r in Model.Randevular)
                                 {
                                     <tr>
-                                        <td>@r.BaslangicTarihiSaati.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td>
+                                            <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="text-decoration-none">
+                                                @r.BaslangicTarihiSaati.ToString("dd.MM.yyyy HH:mm")
+                                            </a>
+                                        </td>
                                         <td>@r.Hizmet?.Ad</td>
                                         <td>Dr. @r.Veteriner?.User?.AdSoyad</td>
-                                        <td><span class="badge bg-secondary">@r.Durum</span></td>
+                                        <td>
+                                            <span class="badge @RandevuDurumHelper.RozetSinifi(r.Durum)">
+                                                @RandevuDurumHelper.TurkceAd(r.Durum)
+                                            </span>
+                                        </td>
                                     </tr>
                                 }
                             </tbody>
