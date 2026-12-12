@@ -108,6 +108,11 @@ else
                                 </form>
                             }
 
+                            @if (isStaff && r.Durum == RandevuDurumu.Onaylandi)
+                            {
+                                <a asp-action="Details" asp-route-id="@r.Id" asp-fragment="muayene-alani" class="btn btn-sm btn-primary">Muayene Notu</a>
+                            }
+
                             @if (isStaff && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi))
                             {
                                 <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline">

@@ -25,6 +25,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
+builder.Services.AddScoped<IAsiTakvimiService, AsiTakvimiService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

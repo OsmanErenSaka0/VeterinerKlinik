@@ -50,6 +50,13 @@ namespace VeterinerKlinik.Services
             string? muayeneNotu = null,
             CancellationToken cancellationToken = default);
 
+        Task<RandevuIslemSonucu> MuayeneNotuGuncelleAsync(
+            int randevuId,
+            string muayeneNotu,
+            string islemYapanUserId,
+            bool isAdmin,
+            CancellationToken cancellationToken = default);
+
         Task<RandevuIslemSonucu> IptalEtAsync(
             int randevuId,
             string islemYapanUserId,

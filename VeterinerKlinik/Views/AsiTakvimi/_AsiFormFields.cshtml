@@ -1,0 +1,44 @@
+@model AsiKaydiFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="EvcilHayvanId" class="form-label"></label>
+    <select asp-for="EvcilHayvanId" asp-items="Model.EvcilHayvanlar" class="form-select">
+        <option value="">-- Evcil Hayvan Seçiniz --</option>
+    </select>
+    <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="AsiAdi" class="form-label"></label>
+    <input asp-for="AsiAdi" class="form-control" list="yayginAsilar" placeholder="Örn: Karma Aşı, Kuduz Aşısı, Lösemi Aşısı..." />
+    <datalist id="yayginAsilar">
+        <option value="Karma Aşı"></option>
+        <option value="Kuduz Aşısı"></option>
+        <option value="Lösemi Aşısı"></option>
+        <option value="Bronşin Aşısı"></option>
+        <option value="İç-Dış Parazit Uygulaması"></option>
+        <option value="Mantar Aşısı"></option>
+    </datalist>
+    <span asp-validation-for="AsiAdi" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="YapildigiTarih" class="form-label"></label>
+        <input asp-for="YapildigiTarih" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="YapildigiTarih" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+        <span asp-validation-for="SonrakiDozTarihi" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-4">
+    <label asp-for="Aciklama" class="form-label"></label>
+    <textarea asp-for="Aciklama" class="form-control" rows="3" placeholder="Doz numarası, seri bilgisi veya veteriner hekim notu..."></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger"></span>
+</div>

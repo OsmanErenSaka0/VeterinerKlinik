@@ -54,6 +54,9 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index">Randevular</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="AsiTakvimi" asp-action="Index">Aşı Takvimi</a>
+                            </li>
                         }
                         else if (User.Identity?.IsAuthenticated == true)
                         {
@@ -62,6 +65,9 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index">Randevularım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="AsiTakvimi" asp-action="Index">Aşı Takvimi</a>
                             </li>
                         }
                         @if (User.IsInRole(AppRoles.Veteriner))

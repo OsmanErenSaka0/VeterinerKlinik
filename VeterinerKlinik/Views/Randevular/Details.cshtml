@@ -1,9 +1,13 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
 @model Randevu
 @{
     ViewData["Title"] = $"Randevu #{Model.Id}";
     var isAdmin = User.IsInRole(AppRoles.Admin);
     var isVeteriner = User.IsInRole(AppRoles.Veteriner);
     var isStaff = isAdmin || isVeteriner;
+    var currentUserId = UserManager.GetUserId(User);
+    var canManageAppointment = isAdmin || (isVeteriner && Model.Veteriner?.UserId == currentUserId);
 }
 
 @if (TempData["SuccessMessage"] is string msg)
@@ -22,7 +26,7 @@
     </div>
 }
 
-<div class="card shadow-sm">
+<div class="card shadow-sm mb-4">
     <div class="card-body p-4">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
             <div>
@@ -32,17 +36,21 @@
                 </span>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                @if (isStaff && Model.Durum == RandevuDurumu.Bekliyor)
+                @if (canManageAppointment && Model.Durum == RandevuDurumu.Bekliyor)
                 {
                     <form asp-action="Onayla" asp-route-id="@Model.Id" asp-route-returnUrl="@Url.Action("Details", new { id = Model.Id })" method="post" class="d-inline">
                         <button type="submit" class="btn btn-success btn-sm">Onayla</button>
                     </form>
                 }
-                @if (isStaff && (Model.Durum == RandevuDurumu.Bekliyor || Model.Durum == RandevuDurumu.Onaylandi))
+                @if (canManageAppointment && (Model.Durum == RandevuDurumu.Bekliyor || Model.Durum == RandevuDurumu.Onaylandi))
                 {
                     <form asp-action="Reddet" asp-route-id="@Model.Id" asp-route-returnUrl="@Url.Action("Details", new { id = Model.Id })" method="post" class="d-inline">
                         <button type="submit" class="btn btn-outline-danger btn-sm">Reddet</button>
                     </form>
+                }
+                @if (isStaff)
+                {
+                    <a asp-controller="AsiTakvimi" asp-action="Create" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-outline-primary btn-sm">+ Aşı Kaydı Ekle</a>
                 }
                 @if (!isVeteriner && Model.Durum == RandevuDurumu.Bekliyor)
                 {
@@ -85,7 +93,51 @@
             <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.SikayetNotu) ? "-" : Model.SikayetNotu)</dd>
 
             <dt class="col-sm-3">Muayene Notu</dt>
-            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "Henüz muayene notu girilmedi." : Model.MuayeneNotu)</dd>
+            <dd class="col-sm-9">
+                @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                {
+                    <div class="p-3 rounded bg-body-tertiary border">@Model.MuayeneNotu</div>
+                }
+                else
+                {
+                    <span class="text-muted">Henüz muayene notu girilmedi.</span>
+                }
+            </dd>
         </dl>
     </div>
 </div>
+
+@if (canManageAppointment && Model.Durum == RandevuDurumu.Onaylandi)
+{
+    <div id="muayene-alani" class="card shadow-sm border-primary">
+        <div class="card-body p-4">
+            <h5 class="card-title mb-2">Muayeneyi Tamamla ve Not Ekle</h5>
+            <p class="text-muted small mb-3">
+                Muayene bulgularını, uygulanan tedaviyi veya önerileri girerek randevuyu tamamlandı durumuna geçirebilirsiniz.
+            </p>
+            <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post">
+                <div class="mb-3">
+                    <label for="muayeneNotuInput" class="form-label fw-semibold">Muayene Notu</label>
+                    <textarea id="muayeneNotuInput" name="muayeneNotu" class="form-control" rows="4" maxlength="1000" required
+                              placeholder="Örn: Genel muayene yapıldı, ateş normal. İç-dış parazit uygulaması önerildi...">@Model.MuayeneNotu</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Muayeneyi Tamamla ve Kaydet</button>
+            </form>
+        </div>
+    </div>
+}
+else if (canManageAppointment && Model.Durum == RandevuDurumu.Tamamlandi)
+{
+    <div id="muayene-alani" class="card shadow-sm">
+        <div class="card-body p-4">
+            <h5 class="card-title mb-2">Muayene Notunu Güncelle</h5>
+            <form asp-action="MuayeneNotuGuncelle" asp-route-id="@Model.Id" method="post">
+                <div class="mb-3">
+                    <label for="muayeneNotuEditInput" class="form-label">Muayene Notu</label>
+                    <textarea id="muayeneNotuEditInput" name="muayeneNotu" class="form-control" rows="4" maxlength="1000" required>@Model.MuayeneNotu</textarea>
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Notu Güncelle</button>
+            </form>
+        </div>
+    </div>
+}

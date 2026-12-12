@@ -237,6 +237,67 @@ namespace VeterinerKlinik.Controllers
                 : RedirectToAction(nameof(Index));
         }
 
+        // Onaylı randevuyu muayene notu kaydederek tamamlandı durumuna geçirir.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Veteriner}")]
+        public async Task<IActionResult> Tamamla(int id, string muayeneNotu)
+        {
+            var currentUserId = userManager.GetUserId(User) ?? string.Empty;
+            var sonuc = await randevuService.DurumGuncelleAsync(
+                id,
+                RandevuDurumu.Tamamlandi,
+                currentUserId,
+                User.IsInRole(AppRoles.Admin),
+                muayeneNotu);
+
+            if (!sonuc.Basarili)
+            {
+                if (sonuc.YetkisizMi)
+                {
+                    return Forbid();
+                }
+
+                TempData["ErrorMessage"] = sonuc.HataMesaji;
+            }
+            else
+            {
+                TempData["SuccessMessage"] = "Randevu tamamlandı ve muayene notu kaydedildi.";
+            }
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        // Tamamlanmış randevunun muayene notunu günceller.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Veteriner}")]
+        public async Task<IActionResult> MuayeneNotuGuncelle(int id, string muayeneNotu)
+        {
+            var currentUserId = userManager.GetUserId(User) ?? string.Empty;
+            var sonuc = await randevuService.MuayeneNotuGuncelleAsync(
+                id,
+                muayeneNotu,
+                currentUserId,
+                User.IsInRole(AppRoles.Admin));
+
+            if (!sonuc.Basarili)
+            {
+                if (sonuc.YetkisizMi)
+                {
+                    return Forbid();
+                }
+
+                TempData["ErrorMessage"] = sonuc.HataMesaji;
+            }
+            else
+            {
+                TempData["SuccessMessage"] = "Muayene notu başarıyla güncellendi.";
+            }
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = $"{AppRoles.Uye},{AppRoles.Admin}")]

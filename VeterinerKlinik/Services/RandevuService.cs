@@ -268,10 +268,17 @@ namespace VeterinerKlinik.Services
                     return RandevuIslemSonucu.Hata("Yalnızca onaylanmış randevular tamamlanabilir.");
                 }
 
-                if (!string.IsNullOrWhiteSpace(muayeneNotu))
+                if (string.IsNullOrWhiteSpace(muayeneNotu))
                 {
-                    randevu.MuayeneNotu = muayeneNotu.Trim();
+                    return RandevuIslemSonucu.Hata("Randevuyu tamamlamak için muayene notu girilmelidir.");
                 }
+
+                if (muayeneNotu.Trim().Length > 1000)
+                {
+                    return RandevuIslemSonucu.Hata("Muayene notu en fazla 1000 karakter olabilir.");
+                }
+
+                randevu.MuayeneNotu = muayeneNotu.Trim();
             }
             else
             {
@@ -279,6 +286,48 @@ namespace VeterinerKlinik.Services
             }
 
             randevu.Durum = yeniDurum;
+            await context.SaveChangesAsync(cancellationToken);
+            return RandevuIslemSonucu.Ok(randevu);
+        }
+
+        // Tamamlanmış randevunun muayene notunu yetki ve sahiplik kontrolüyle günceller.
+        public async Task<RandevuIslemSonucu> MuayeneNotuGuncelleAsync(
+            int randevuId,
+            string muayeneNotu,
+            string islemYapanUserId,
+            bool isAdmin,
+            CancellationToken cancellationToken = default)
+        {
+            var randevu = await context.Randevular
+                .Include(r => r.Veteriner)
+                .FirstOrDefaultAsync(r => r.Id == randevuId, cancellationToken);
+
+            if (randevu == null)
+            {
+                return RandevuIslemSonucu.Hata("Randevu bulunamadı.");
+            }
+
+            if (!isAdmin && randevu.Veteriner?.UserId != islemYapanUserId)
+            {
+                return RandevuIslemSonucu.Yetkisiz("Yalnızca size atanan randevunun muayene notunu düzenleyebilirsiniz.");
+            }
+
+            if (randevu.Durum != RandevuDurumu.Tamamlandi)
+            {
+                return RandevuIslemSonucu.Hata("Muayene notu yalnızca tamamlanmış randevularda güncellenebilir.");
+            }
+
+            if (string.IsNullOrWhiteSpace(muayeneNotu))
+            {
+                return RandevuIslemSonucu.Hata("Muayene notu boş bırakılamaz.");
+            }
+
+            if (muayeneNotu.Trim().Length > 1000)
+            {
+                return RandevuIslemSonucu.Hata("Muayene notu en fazla 1000 karakter olabilir.");
+            }
+
+            randevu.MuayeneNotu = muayeneNotu.Trim();
             await context.SaveChangesAsync(cancellationToken);
             return RandevuIslemSonucu.Ok(randevu);
         }
