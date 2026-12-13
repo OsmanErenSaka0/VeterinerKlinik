@@ -1,0 +1,245 @@
+@{
+    ViewData["Title"] = "Randevu ve Ciro Raporları";
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var veterinerler = ViewBag.Veterinerler as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+    var hizmetler = ViewBag.Hizmetler as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="mb-1">@ViewData["Title"]</h2>
+        <p class="text-muted small mb-0">
+            REST API (<code>/api/raporlar/ozet</code>) üzerinden LINQ filtreleriyle canlı hesaplanan klinik istatistikleri.
+        </p>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form id="raporFiltreForm" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="baslangicInput" class="form-label small fw-semibold">Başlangıç Tarihi</label>
+                <input type="date" id="baslangicInput" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label for="bitisInput" class="form-label small fw-semibold">Bitiş Tarihi</label>
+                <input type="date" id="bitisInput" class="form-control" />
+            </div>
+            @if (isAdmin)
+            {
+                <div class="col-md-3">
+                    <label for="veterinerSelect" class="form-label small fw-semibold">Veteriner Hekim</label>
+                    <select id="veterinerSelect" class="form-select">
+                        <option value="">Tüm Hekimler</option>
+                        @foreach (var v in veterinerler)
+                        {
+                            <option value="@v.Value">@v.Text</option>
+                        }
+                    </select>
+                </div>
+            }
+            <div class="@(isAdmin ? "col-md-3" : "col-md-4")">
+                <label for="hizmetSelect" class="form-label small fw-semibold">Hizmet</label>
+                <select id="hizmetSelect" class="form-select">
+                    <option value="">Tüm Hizmetler</option>
+                    @foreach (var h in hizmetler)
+                    {
+                        <option value="@h.Value">@h.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Raporu Güncelle</button>
+                <button type="button" id="temizleBtn" class="btn btn-outline-secondary">Filtreleri Sıfırla</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="raporHataAlani" class="alert alert-danger d-none" role="alert"></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Randevu</div>
+                <div id="kpiToplam" class="fs-3 fw-bold text-primary">-</div>
+                <div id="kpiDurumDetay" class="small text-muted mt-1">Yükleniyor...</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Tamamlanan Muayene</div>
+                <div id="kpiTamamlanan" class="fs-3 fw-bold text-success">-</div>
+                <div class="small text-muted mt-1">Muayenesi biten kayıtlar</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Gerçekleşen Ciro</div>
+                <div id="kpiGerceklesenCiro" class="fs-3 fw-bold text-primary">-</div>
+                <div class="small text-muted mt-1">Tamamlanan randevular</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Beklenen Onaylı Ciro</div>
+                <div id="kpiBeklenenCiro" class="fs-3 fw-bold text-info">-</div>
+                <div class="small text-muted mt-1">Onaylanmış gelecek randevular</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Hekim Bazlı Performans</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Hekim</th>
+                                <th class="text-center">Randevu</th>
+                                <th class="text-center">Tamamlanan</th>
+                                <th class="text-end">Ciro</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hekimKirilimGovde">
+                            <tr><td colspan="4" class="text-muted small">Yükleniyor...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Hizmet Bazlı Dağılım</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Hizmet</th>
+                                <th class="text-center">Talep</th>
+                                <th class="text-center">Tamamlanan</th>
+                                <th class="text-end">Ciro</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hizmetKirilimGovde">
+                            <tr><td colspan="4" class="text-muted small">Yükleniyor...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // /api/raporlar/ozet REST API ucundan filtrelenmiş raporu çekip tabloları günceller.
+        (function () {
+            const form = document.getElementById("raporFiltreForm");
+            const temizleBtn = document.getElementById("temizleBtn");
+            const baslangicInput = document.getElementById("baslangicInput");
+            const bitisInput = document.getElementById("bitisInput");
+            const veterinerSelect = document.getElementById("veterinerSelect");
+            const hizmetSelect = document.getElementById("hizmetSelect");
+            const hataAlani = document.getElementById("raporHataAlani");
+
+            const tlFormat = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            function escapeHtml(str) {
+                const div = document.createElement("div");
+                div.textContent = str ?? "";
+                return div.innerHTML;
+            }
+
+            async function yukleRapor() {
+                hataAlani.classList.add("d-none");
+                const params = new URLSearchParams();
+
+                if (baslangicInput.value) params.append("baslangic", baslangicInput.value);
+                if (bitisInput.value) params.append("bitis", bitisInput.value);
+                if (veterinerSelect && veterinerSelect.value) params.append("veterinerId", veterinerSelect.value);
+                if (hizmetSelect.value) params.append("hizmetId", hizmetSelect.value);
+
+                const url = params.toString() ? `/api/raporlar/ozet?${params.toString()}` : "/api/raporlar/ozet";
+
+                try {
+                    const res = await fetch(url, { headers: { "Accept": "application/json" } });
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        hataAlani.textContent = data.mesaj || "Rapor verileri alınamadı.";
+                        hataAlani.classList.remove("d-none");
+                        return;
+                    }
+
+                    document.getElementById("kpiToplam").textContent = data.toplamRandevu;
+                    document.getElementById("kpiTamamlanan").textContent = data.tamamlananSayisi;
+                    document.getElementById("kpiGerceklesenCiro").textContent = `${tlFormat.format(data.gerceklesenCiro)} TL`;
+                    document.getElementById("kpiBeklenenCiro").textContent = `${tlFormat.format(data.beklenenOnayliCiro)} TL`;
+                    document.getElementById("kpiDurumDetay").textContent =
+                        `Bekleyen: ${data.bekleyenSayisi} · Onaylı: ${data.onaylananSayisi} · Red: ${data.reddedilenSayisi}`;
+
+                    const hekimGovde = document.getElementById("hekimKirilimGovde");
+                    if (!data.hekimKirilimi || data.hekimKirilimi.length === 0) {
+                        hekimGovde.innerHTML = '<tr><td colspan="4" class="text-muted small">Kayıt bulunamadı.</td></tr>';
+                    } else {
+                        hekimGovde.innerHTML = data.hekimKirilimi.map(function (h) {
+                            return `<tr>
+                                <td><div class="fw-semibold">${escapeHtml(h.veterinerAdSoyad)}</div><small class="text-muted">${escapeHtml(h.uzmanlikAlani)}</small></td>
+                                <td class="text-center">${h.toplamRandevu}</td>
+                                <td class="text-center">${h.tamamlananRandevu}</td>
+                                <td class="text-end fw-semibold">${tlFormat.format(h.gerceklesenCiro)} TL</td>
+                            </tr>`;
+                        }).join("");
+                    }
+
+                    const hizmetGovde = document.getElementById("hizmetKirilimGovde");
+                    if (!data.hizmetKirilimi || data.hizmetKirilimi.length === 0) {
+                        hizmetGovde.innerHTML = '<tr><td colspan="4" class="text-muted small">Kayıt bulunamadı.</td></tr>';
+                    } else {
+                        hizmetGovde.innerHTML = data.hizmetKirilimi.map(function (s) {
+                            return `<tr>
+                                <td class="fw-semibold">${escapeHtml(s.hizmetAdi)}</td>
+                                <td class="text-center">${s.talepSayisi}</td>
+                                <td class="text-center">${s.tamamlananSayisi}</td>
+                                <td class="text-end fw-semibold">${tlFormat.format(s.gerceklesenCiro)} TL</td>
+                            </tr>`;
+                        }).join("");
+                    }
+                } catch {
+                    hataAlani.textContent = "Rapor API bağlantısında beklenmeyen bir hata oluştu.";
+                    hataAlani.classList.remove("d-none");
+                }
+            }
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                yukleRapor();
+            });
+
+            temizleBtn.addEventListener("click", function () {
+                baslangicInput.value = "";
+                bitisInput.value = "";
+                if (veterinerSelect) veterinerSelect.value = "";
+                hizmetSelect.value = "";
+                yukleRapor();
+            });
+
+            yukleRapor();
+        })();
+    </script>
+}
