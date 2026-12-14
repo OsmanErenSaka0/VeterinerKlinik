@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
+using VeterinerKlinik.Mcp;
 using VeterinerKlinik.Models;
 using VeterinerKlinik.Services;
 
@@ -53,6 +55,30 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<IMcpTokenService, McpTokenService>();
+
+// MCP istemcileri için Bearer/X-Api-Key doğrulama şemasını ve yetkilendirme politikasını kaydet.
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpBearerAuthenticationHandler>(
+        McpAuthDefaults.AuthenticationScheme, _ => { });
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(McpAuthDefaults.PolicyName, policy =>
+    {
+        policy.AddAuthenticationSchemes(McpAuthDefaults.AuthenticationScheme);
+        policy.RequireAuthenticatedUser();
+    });
+
+// Model Context Protocol (MCP) sunucusunu HTTP transport ve klinik araçlarıyla yapılandır.
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options =>
+    {
+        options.Stateless = true;
+    })
+    .AddAuthorizationFilters()
+    .WithTools<KlinikMcpTools>();
+
 builder.Services.AddScoped<IRandevuService, RandevuService>();
 builder.Services.AddScoped<IAsiTakvimiService, AsiTakvimiService>();
 builder.Services.AddControllersWithViews();
@@ -84,6 +110,9 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapMcp("/mcp")
+   .RequireAuthorization(McpAuthDefaults.PolicyName);
 
 app.MapStaticAssets();
 

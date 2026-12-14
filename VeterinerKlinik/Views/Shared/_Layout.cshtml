@@ -73,6 +73,12 @@
                                 <a class="nav-link" asp-area="" asp-controller="AsiTakvimi" asp-action="Index">Aşı Takvimi</a>
                             </li>
                         }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="McpBilgi" asp-action="Index">MCP</a>
+                            </li>
+                        }
                         @if (User.IsInRole(AppRoles.Veteriner))
                         {
                             <li class="nav-item">

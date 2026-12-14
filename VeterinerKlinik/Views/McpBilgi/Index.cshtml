@@ -1,0 +1,356 @@
+@{
+    ViewData["Title"] = "MCP Sunucusu ve Canlı Test Paneli";
+    var mcpUrl = ViewBag.McpUrl as string ?? "http://localhost:5050/mcp";
+    var token = ViewBag.BearerToken as string ?? string.Empty;
+    var varsayilanVeterinerId = (int)(ViewBag.VarsayilanVeterinerId ?? 1);
+    var varsayilanHizmetId = (int)(ViewBag.VarsayilanHizmetId ?? 1);
+    var varsayilanEvcilHayvanId = (int)(ViewBag.VarsayilanEvcilHayvanId ?? 1);
+    var yarin = DateTime.Today.AddDays(1);
+    while (yarin.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+    {
+        yarin = yarin.AddDays(1);
+    }
+    var varsayilanTarih = yarin.ToString("yyyy-MM-dd");
+}
+
+<div class="mb-4">
+    <h2 class="mb-1">@ViewData["Title"]</h2>
+    <p class="text-muted small mb-0">
+        <code>/mcp</code> ucu üzerinden çalışan yetki korumalı Model Context Protocol sunucusunu doğrudan buradan veya harici bir yapay zekâ istemcisinden test edebilirsiniz.
+    </p>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">MCP Sunucu Adresi</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" id="mcpUrlInput" class="form-control font-monospace" value="@mcpUrl" readonly />
+                    <button type="button" class="btn btn-outline-primary copy-btn" data-target="mcpUrlInput">Kopyala</button>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <label class="form-label small fw-semibold">Kişisel Authorization Başlığınız (Bearer Token)</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" id="mcpBearerInput" class="form-control font-monospace" value="Bearer @token" readonly />
+                    <button type="button" class="btn btn-outline-primary copy-btn" data-target="mcpBearerInput">Kopyala</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="card-title mb-0">Canlı MCP JSON-RPC Test Paneli</h5>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="anahtarsizGonderCheck" />
+                <label class="form-check-label small" for="anahtarsizGonderCheck">
+                    Anahtarsız gönder (<code>401 Unauthorized</code> yetki testini gör)
+                </label>
+            </div>
+        </div>
+
+        <div class="row g-3 align-items-end mb-3">
+            <div class="col-md-4">
+                <label for="mcpIslemSelect" class="form-label small fw-semibold">MCP Metodu / Aracı</label>
+                <select id="mcpIslemSelect" class="form-select">
+                    <option value="tools/list">tools/list (Kayıtlı Araçları Keşfet)</option>
+                    <option value="klinik_katalog" selected>klinik_katalog (Hizmet, Hekim ve Hayvanlarım)</option>
+                    <option value="uygun_saatler">uygun_saatler (Çakışmasız Saatleri Sorgula)</option>
+                    <option value="asi_takvimi">asi_takvimi (IDOR Korumalı Aşı Takvimi)</option>
+                    <option value="randevu_olustur">randevu_olustur (Yeni Randevu Talebi Oluştur)</option>
+                </select>
+            </div>
+
+            <div class="col-md-8">
+                <div id="paramAlanlari" class="row g-2"></div>
+            </div>
+        </div>
+
+        <button type="button" id="mcpCalistirBtn" class="btn btn-primary">MCP İsteğini Gönder</button>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-body-tertiary fw-semibold small">
+                Gönderilen JSON-RPC 2.0 İsteği (<code>POST /mcp</code>)
+            </div>
+            <div class="card-body p-0">
+                <pre id="mcpIstekPre" class="p-3 mb-0 small font-monospace overflow-auto" style="max-height: 420px;">Henüz istek gönderilmedi.</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+                <span class="fw-semibold small">MCP Sunucu Yanıtı</span>
+                <span id="mcpDurumRozet" class="badge bg-secondary">Hazır</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="px-3 pt-2 small text-muted">
+                    JSON-RPC 2.0 yanıt zarfı (sunucunun gönderdiği biçimde) · <span id="mcpIcerikTuru">-</span>
+                </div>
+                <pre id="mcpYanitPre" class="p-3 mb-0 small font-monospace overflow-auto" style="max-height: 260px;">Sonucu görmek için yukarıdan bir araç seçip "MCP İsteğini Gönder" butonuna tıklayın.</pre>
+                <div class="px-3 pt-2 small text-muted border-top d-flex justify-content-between align-items-center">
+                    <span>Araç çıktısı (<code>result.content[0].text</code> çözümlenmiş)</span>
+                    <span id="mcpHataRozet" class="badge bg-secondary">isError: -</span>
+                </div>
+                <pre id="mcpAracCiktiPre" class="p-3 mb-0 small font-monospace overflow-auto" style="max-height: 300px;">-</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Sayfa içinden doğrudan /mcp ucuna gerçek JSON-RPC 2.0 istekleri gönderip yanıtı ayrıştırır.
+        (function () {
+            const islemSelect = document.getElementById("mcpIslemSelect");
+            const paramAlanlari = document.getElementById("paramAlanlari");
+            const calistirBtn = document.getElementById("mcpCalistirBtn");
+            const anahtarsizCheck = document.getElementById("anahtarsizGonderCheck");
+            const bearerInput = document.getElementById("mcpBearerInput");
+            const istekPre = document.getElementById("mcpIstekPre");
+            const yanitPre = document.getElementById("mcpYanitPre");
+            const durumRozet = document.getElementById("mcpDurumRozet");
+            const hataRozet = document.getElementById("mcpHataRozet");
+            const aracCiktiPre = document.getElementById("mcpAracCiktiPre");
+            const icerikTuruSpan = document.getElementById("mcpIcerikTuru");
+            const varsayilanTarih = "@varsayilanTarih";
+            const varsayilanVeterinerId = @varsayilanVeterinerId;
+            const varsayilanHizmetId = @varsayilanHizmetId;
+            const varsayilanEvcilHayvanId = @varsayilanEvcilHayvanId;
+            let istekSayaci = 1;
+
+            document.querySelectorAll(".copy-btn").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const input = document.getElementById(btn.getAttribute("data-target"));
+                    if (!input) return;
+                    navigator.clipboard.writeText(input.value);
+                    const eski = btn.textContent;
+                    btn.textContent = "Kopyalandı";
+                    setTimeout(function () { btn.textContent = eski; }, 1400);
+                });
+            });
+
+            function renderParamInputs() {
+                const secim = islemSelect.value;
+                if (secim === "tools/list" || secim === "klinik_katalog") {
+                    paramAlanlari.innerHTML = '<div class="col-12 text-muted small pb-2">Bu işlem ek parametre gerektirmez.</div>';
+                    return;
+                }
+
+                if (secim === "uygun_saatler") {
+                    paramAlanlari.innerHTML = `
+                        <div class="col-sm-4">
+                            <label class="form-label small mb-1">veterinerId</label>
+                            <input type="number" id="p_veterinerId" class="form-control form-control-sm" value="${varsayilanVeterinerId}" min="1" />
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label small mb-1">hizmetId</label>
+                            <input type="number" id="p_hizmetId" class="form-control form-control-sm" value="${varsayilanHizmetId}" min="1" />
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label small mb-1">tarih</label>
+                            <input type="date" id="p_tarih" class="form-control form-control-sm" value="${varsayilanTarih}" />
+                        </div>`;
+                    return;
+                }
+
+                if (secim === "asi_takvimi") {
+                    paramAlanlari.innerHTML = `
+                        <div class="col-sm-6">
+                            <label class="form-label small mb-1">evcilHayvanId (Boş = Tümü)</label>
+                            <input type="number" id="p_evcilHayvanId" class="form-control form-control-sm" placeholder="İsteğe bağlı (IDOR testi için başka ID deneyin)" min="1" />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small mb-1">filtre</label>
+                            <select id="p_filtre" class="form-select form-select-sm">
+                                <option value="tumu">tumu</option>
+                                <option value="yaklasan">yaklasan</option>
+                                <option value="planli">planli</option>
+                                <option value="gecikmis">gecikmis</option>
+                            </select>
+                        </div>`;
+                    return;
+                }
+
+                if (secim === "randevu_olustur") {
+                    paramAlanlari.innerHTML = `
+                        <div class="col-sm-2">
+                            <label class="form-label small mb-1">evcilHayvanId</label>
+                            <input type="number" id="p_evcilHayvanId" class="form-control form-control-sm" value="${varsayilanEvcilHayvanId}" min="1" />
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label small mb-1">veterinerId</label>
+                            <input type="number" id="p_veterinerId" class="form-control form-control-sm" value="${varsayilanVeterinerId}" min="1" />
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label small mb-1">hizmetId</label>
+                            <input type="number" id="p_hizmetId" class="form-control form-control-sm" value="${varsayilanHizmetId}" min="1" />
+                        </div>
+                        <div class="col-sm-3">
+                            <label class="form-label small mb-1">tarihSaat</label>
+                            <input type="text" id="p_tarihSaat" class="form-control form-control-sm" value="${varsayilanTarih} 14:30" />
+                        </div>
+                        <div class="col-sm-3">
+                            <label class="form-label small mb-1">sikayetNotu</label>
+                            <input type="text" id="p_sikayetNotu" class="form-control form-control-sm" value="MCP paneli üzerinden randevu" />
+                        </div>`;
+                }
+            }
+
+            function buildRpcPayload() {
+                const secim = islemSelect.value;
+                const id = istekSayaci++;
+
+                if (secim === "tools/list") {
+                    return { jsonrpc: "2.0", id: id, method: "tools/list", params: {} };
+                }
+
+                let args = {};
+                if (secim === "uygun_saatler") {
+                    args = {
+                        veterinerId: Number(document.getElementById("p_veterinerId").value),
+                        hizmetId: Number(document.getElementById("p_hizmetId").value),
+                        tarih: document.getElementById("p_tarih").value
+                    };
+                } else if (secim === "asi_takvimi") {
+                    const petVal = document.getElementById("p_evcilHayvanId").value;
+                    args = { filtre: document.getElementById("p_filtre").value };
+                    if (petVal) {
+                        args.evcilHayvanId = Number(petVal);
+                    }
+                } else if (secim === "randevu_olustur") {
+                    args = {
+                        evcilHayvanId: Number(document.getElementById("p_evcilHayvanId").value),
+                        veterinerId: Number(document.getElementById("p_veterinerId").value),
+                        hizmetId: Number(document.getElementById("p_hizmetId").value),
+                        tarihSaat: document.getElementById("p_tarihSaat").value,
+                        sikayetNotu: document.getElementById("p_sikayetNotu").value
+                    };
+                }
+
+                return {
+                    jsonrpc: "2.0",
+                    id: id,
+                    method: "tools/call",
+                    params: { name: secim, arguments: args }
+                };
+            }
+
+            // Yanıtı değiştirmeden ayrıştırır: zarf aynen gösterilir, araç metni ayrıca çözümlenir.
+            function parseMcpResponse(rawText) {
+                const sonuc = { zarf: rawText || "(Boş yanıt gövdesi)", aracCiktisi: "-", isError: null };
+                if (!rawText) return sonuc;
+
+                // Streamable HTTP SSE formatında birden fazla "data:" satırı olabilir; hepsi birleştirilir.
+                let jsonCandidate = rawText.trim();
+                const dataSatirlari = jsonCandidate.split(/\r?\n/)
+                    .filter(function (l) { return l.startsWith("data:"); })
+                    .map(function (l) { return l.substring(5).trim(); });
+                if (dataSatirlari.length > 0) {
+                    jsonCandidate = dataSatirlari.join("\n");
+                }
+
+                let parsed;
+                try {
+                    parsed = JSON.parse(jsonCandidate);
+                } catch {
+                    return sonuc;
+                }
+
+                sonuc.zarf = JSON.stringify(parsed, null, 2);
+
+                if (parsed.error) {
+                    sonuc.aracCiktisi = "JSON-RPC protokol hatası: " + (parsed.error.message || "");
+                    sonuc.isError = true;
+                } else if (parsed.result && Array.isArray(parsed.result.content)) {
+                    sonuc.isError = parsed.result.isError === true;
+                    sonuc.aracCiktisi = parsed.result.content.map(function (c) {
+                        if (c.type !== "text" || typeof c.text !== "string") return JSON.stringify(c, null, 2);
+                        try {
+                            return JSON.stringify(JSON.parse(c.text), null, 2);
+                        } catch {
+                            return c.text;
+                        }
+                    }).join("\n\n");
+                } else if (parsed.result && Array.isArray(parsed.result.tools)) {
+                    sonuc.aracCiktisi = parsed.result.tools.map(function (t) {
+                        return "• " + t.name + " → " + (t.description || "");
+                    }).join("\n");
+                }
+
+                return sonuc;
+            }
+
+            calistirBtn.addEventListener("click", async function () {
+                const payload = buildRpcPayload();
+                const anahtarsiz = anahtarsizCheck.checked;
+
+                const headers = {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json, text/event-stream"
+                };
+
+                if (!anahtarsiz) {
+                    headers["Authorization"] = bearerInput.value;
+                }
+
+                istekPre.textContent =
+                    (anahtarsiz ? "// Authorization başlığı GÖNDERİLMEDİ\n" : "// Authorization: Bearer <aktif>\n") +
+                    JSON.stringify(payload, null, 2);
+
+                durumRozet.className = "badge bg-secondary";
+                durumRozet.textContent = "Gönderiliyor...";
+                yanitPre.textContent = "Yanıt bekleniyor...";
+                aracCiktiPre.textContent = "-";
+                hataRozet.className = "badge bg-secondary";
+                hataRozet.textContent = "isError: -";
+                icerikTuruSpan.textContent = "-";
+
+                try {
+                    const res = await fetch("/mcp", {
+                        method: "POST",
+                        headers: headers,
+                        credentials: anahtarsiz ? "omit" : "same-origin",
+                        body: JSON.stringify(payload)
+                    });
+
+                    const raw = await res.text();
+                    durumRozet.className = res.ok ? "badge bg-success" : "badge bg-danger";
+                    durumRozet.textContent = `HTTP ${res.status} ${res.statusText}`;
+                    icerikTuruSpan.textContent = res.headers.get("Content-Type") || "-";
+
+                    if (!res.ok) {
+                        const yetkiBasligi = res.headers.get("WWW-Authenticate");
+                        yanitPre.textContent = (raw || "(Boş gövde)") + (yetkiBasligi ? "\nWWW-Authenticate: " + yetkiBasligi : "");
+                        aracCiktiPre.textContent = "İstek MCP sunucusuna ulaşmadan yetkilendirme katmanında reddedildi.";
+                        return;
+                    }
+
+                    const ayrisan = parseMcpResponse(raw);
+                    yanitPre.textContent = ayrisan.zarf;
+                    aracCiktiPre.textContent = ayrisan.aracCiktisi;
+                    if (ayrisan.isError !== null) {
+                        hataRozet.className = ayrisan.isError ? "badge bg-danger" : "badge bg-success";
+                        hataRozet.textContent = "isError: " + ayrisan.isError;
+                    }
+                } catch (err) {
+                    durumRozet.className = "badge bg-danger";
+                    durumRozet.textContent = "Bağlantı Hatası";
+                    yanitPre.textContent = String(err);
+                }
+            });
+
+            islemSelect.addEventListener("change", renderParamInputs);
+            renderParamInputs();
+        })();
+    </script>
+}
