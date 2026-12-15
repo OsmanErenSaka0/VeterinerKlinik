@@ -1,0 +1,30 @@
+@page
+@model VeterinerKlinik.Areas.Identity.Pages.Account.Manage.EmailModel
+@{
+    ViewData["Title"] = "E-posta Adresi";
+    ViewData["ActivePage"] = VeterinerKlinik.Areas.Identity.Pages.Account.Manage.ManageNavPages.Email;
+}
+
+<h4 class="mb-3">@ViewData["Title"]</h4>
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<form id="email-form" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Mevcut E-posta Adresi</label>
+        <input value="@Model.MevcutEmail" class="form-control" disabled />
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Input.YeniEmail" class="form-label"></label>
+        <input asp-for="Input.YeniEmail" class="form-control" autocomplete="email" placeholder="ornek@eposta.com" />
+        <span asp-validation-for="Input.YeniEmail" class="text-danger"></span>
+    </div>
+
+    <button id="change-email-button" type="submit" class="btn btn-primary">E-posta Adresini Güncelle</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

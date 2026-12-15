@@ -1,8 +1,134 @@
+@model Klinik?
 @{
     ViewData["Title"] = "Gizlilik Politikası";
+    var klinikAdi = Model?.Ad ?? "SakaVet Veteriner Kliniği";
 }
 
-<h1 class="mb-3">@ViewData["Title"]</h1>
-<p class="text-muted">
-    SakaVet Veteriner Kliniği sistemi yalnızca randevu, muayene ve aşı takibi süreçlerinin yürütülmesi için gerekli kullanıcı ve evcil hayvan bilgilerini saklar.
-</p>
+<div class="p-4 p-lg-5 mb-4 rounded-3 border dashboard-hero">
+    <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle mb-2">KVKK ve Veri Güvenliği Aydınlatma Metni</span>
+    <h1 class="h2 fw-bold text-primary mb-2">@ViewData["Title"]</h1>
+    <p class="text-muted mb-0">
+        @klinikAdi olarak kişisel verilerinizin ve evcil dostlarınıza ait sağlık kayıtlarının gizliliğini ve güvenliğini önemsiyoruz.
+        Bu metin, sistemde hangi verilerin işlendiğini ve nasıl korunduğunu özetler.
+    </p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8 d-flex flex-column gap-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="card-title text-primary fw-semibold mb-3">1. Toplanan ve İşlenen Veriler</h5>
+                <ul class="mb-0 text-muted">
+                    <li class="mb-2">
+                        <strong class="text-body">Kimlik ve İletişim Bilgileri:</strong> Ad, soyad, e-posta adresi, telefon numarası ve sistem rol bilgisi (Üye, Veteriner, Yönetici).
+                    </li>
+                    <li class="mb-2">
+                        <strong class="text-body">Evcil Hayvan ve Klinik Kayıtları:</strong> Evcil hayvan adı, türü, ırkı, doğum tarihi, kilosu, isteğe bağlı yüklenen fotoğrafı, randevu geçmişi, şikayet/muayene notları ve aşı takvimi kayıtları.
+                    </li>
+                    <li>
+                        <strong class="text-body">Teknik Tercih Verileri:</strong> Oturum güvenliği çerezleri ile yalnızca tarayıcınızda tutulan aydınlık/karanlık tema tercihi (<code>localStorage</code>).
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="card-title text-primary fw-semibold mb-3">2. Verilerin İşlenme Amaçları</h5>
+                <p class="text-muted mb-2">Kayıt altına alınan bilgiler yalnızca aşağıdaki klinik ve sistem süreçleri kapsamında kullanılır:</p>
+                <ul class="mb-0 text-muted">
+                    <li class="mb-1">Veteriner hekim çalışma saatlerine göre çakışmasız randevu planlama ve bilgilendirme,</li>
+                    <li class="mb-1">Muayene geçmişi ve yaklaşan/gecikmiş aşı dozlarının takibi,</li>
+                    <li class="mb-1">Kullanıcı hesabı yönetimi, kimlik doğrulama ve yetkisiz erişimlerin engellenmesi,</li>
+                    <li>Klinik içi randevu yoğunluğu ve hizmet raporlarının oluşturulması.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="card-title text-primary fw-semibold mb-3">3. Veri Güvenliği ve Erişim Kontrolü</h5>
+                <ul class="mb-0 text-muted">
+                    <li class="mb-2">
+                        <strong class="text-body">Parola Güvenliği:</strong> Kullanıcı şifreleri düz metin olarak saklanmaz; ASP.NET Core Identity tarafından tek yönlü kriptografik özetleme (hashing) ile korunur.
+                    </li>
+                    <li class="mb-2">
+                        <strong class="text-body">Rol ve Sahiplik (IDOR) Koruması:</strong> Üyeler yalnızca kendilerine ait evcil hayvanlara, randevulara ve aşı takvimlerine erişebilir; başka kullanıcılara ait kayıtlara doğrudan erişim sunucu katmanında engellenir.
+                    </li>
+                    <li class="mb-2">
+                        <strong class="text-body">REST API ve MCP Sunucusu Güvenliği:</strong> Dış istemciler ve yapay zekâ araçları için açılan uçlar kimlik doğrulaması gerektirir; MCP erişimleri kriptografik imzalı kişisel Bearer anahtarları ile korunur.
+                    </li>
+                    <li>
+                        <strong class="text-body">Form ve Dosya Yükleme Güvenliği:</strong> Tüm veri değiştiren formlarda CSRF (Anti-Forgery) koruması uygulanır; yüklenen hayvan fotoğrafları uzantı ve 5 MB boyut kontrolünden geçirilir.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="card-title text-primary fw-semibold mb-3">4. Çerezler ve Üçüncü Taraf Paylaşımı</h5>
+                <p class="text-muted mb-2">
+                    Sistemde yalnızca oturumun sürdürülebilmesi ve form güvenliğinin sağlanması için zorunlu çerezler kullanılır.
+                    Üçüncü parti reklam, profil çıkarma veya izleme çerezi kullanılmaz.
+                </p>
+                <p class="text-muted mb-0">
+                    Kişisel verileriniz ve hasta kayıtlarınız yasal yükümlülükler haricinde üçüncü kişilerle paylaşılmaz.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="card shadow-sm dashboard-stat-card">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-semibold mb-2">Haklarınız ve Veri Erişimi</h5>
+                <p class="text-muted small mb-3">
+                    Kayıtlı profil bilgilerinizi istediğiniz zaman güncelleyebilir, şifrenizi değiştirebilir veya temel hesap verilerinizi JSON formatında indirebilirsiniz.
+                </p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="d-grid gap-2">
+                        <a asp-area="Identity" asp-page="/Account/Manage/Index" class="btn btn-sm btn-primary">Hesap Ayarlarına Git</a>
+                        <a asp-area="Identity" asp-page="/Account/Manage/PersonalData" class="btn btn-sm btn-outline-primary">Kişisel Verilerimi İndir</a>
+                    </div>
+                }
+                else
+                {
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-outline-primary w-100">Hesabınıza Giriş Yapın</a>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-semibold mb-3">Veri Sorumlusu İletişim</h5>
+                <ul class="list-unstyled small text-muted mb-3">
+                    <li class="mb-2">
+                        <strong class="text-body">Kurum:</strong> @klinikAdi
+                    </li>
+                    @if (Model != null)
+                    {
+                        <li class="mb-2">
+                            <strong class="text-body">Telefon:</strong> @Model.Telefon
+                        </li>
+                        <li class="mb-2">
+                            <strong class="text-body">Adres:</strong> @Model.Adres
+                        </li>
+                        <li>
+                            <strong class="text-body">Çalışma Saatleri:</strong> @Model.AcilisSaati.ToString(@"hh\:mm") - @Model.KapanisSaati.ToString(@"hh\:mm")
+                        </li>
+                    }
+                </ul>
+                <a asp-controller="Klinik" asp-action="Index" class="btn btn-sm btn-outline-secondary w-100">Klinik Bilgilerini Görüntüle</a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4 small text-muted">
+                <div class="fw-semibold text-body mb-1">Son Güncelleme</div>
+                <div>Aralık 2026 · SakaVet Web Sistemi</div>
+            </div>
+        </div>
+    </div>
+</div>

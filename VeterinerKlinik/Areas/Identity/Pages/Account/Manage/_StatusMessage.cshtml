@@ -1,0 +1,11 @@
+@model string?
+
+@if (!string.IsNullOrEmpty(Model))
+{
+    var hataMi = Model.StartsWith("Hata:", StringComparison.OrdinalIgnoreCase);
+    var sinif = hataMi ? "danger" : "success";
+    <div class="alert alert-@sinif alert-dismissible fade show" role="alert">
+        @Model
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}

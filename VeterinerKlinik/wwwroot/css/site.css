@@ -1,4 +1,67 @@
-/* Genel tipografi ve yerleşim stilleri */
+/* Genel tipografi, yerleşim ve göz yormayan yeşil tema değişkenleri */
+:root,
+[data-bs-theme="light"] {
+  --sakavet-primary: #2f7d62;
+  --sakavet-primary-hover: #25664f;
+  --sakavet-primary-active: #1f5743;
+  --sakavet-primary-rgb: 47, 125, 98;
+  --sakavet-surface: #ffffff;
+  --sakavet-border: #d4e4dc;
+
+  --bs-primary: var(--sakavet-primary);
+  --bs-primary-rgb: var(--sakavet-primary-rgb);
+  --bs-primary-text-emphasis: #1a4d3b;
+  --bs-primary-bg-subtle: #e3f2ec;
+  --bs-primary-border-subtle: #b8dccd;
+
+  --bs-link-color: #256d54;
+  --bs-link-color-rgb: 37, 109, 84;
+  --bs-link-hover-color: #1a4d3b;
+  --bs-link-hover-color-rgb: 26, 77, 59;
+
+  --bs-body-bg: #f4f8f5;
+  --bs-body-bg-rgb: 244, 248, 245;
+  --bs-body-color: #1f2f29;
+  --bs-body-color-rgb: 31, 47, 41;
+  --bs-secondary-color: rgba(31, 47, 41, 0.72);
+  --bs-secondary-bg: #e4efe9;
+  --bs-tertiary-bg: #ebf4ef;
+  --bs-border-color: var(--sakavet-border);
+  --bs-card-bg: var(--sakavet-surface);
+  --bs-focus-ring-color: rgba(47, 125, 98, 0.28);
+}
+
+[data-bs-theme="dark"] {
+  --sakavet-primary: #4da885;
+  --sakavet-primary-hover: #3f9272;
+  --sakavet-primary-active: #347d61;
+  --sakavet-primary-rgb: 77, 168, 133;
+  --sakavet-surface: #17221d;
+  --sakavet-border: #2a3e35;
+
+  --bs-primary: var(--sakavet-primary);
+  --bs-primary-rgb: var(--sakavet-primary-rgb);
+  --bs-primary-text-emphasis: #9be3c5;
+  --bs-primary-bg-subtle: #1b382c;
+  --bs-primary-border-subtle: #2e5d4a;
+
+  --bs-link-color: #7bd1ae;
+  --bs-link-color-rgb: 123, 209, 174;
+  --bs-link-hover-color: #a3e3c9;
+  --bs-link-hover-color-rgb: 163, 227, 201;
+
+  --bs-body-bg: #121b17;
+  --bs-body-bg-rgb: 18, 27, 23;
+  --bs-body-color: #e3eee8;
+  --bs-body-color-rgb: 227, 238, 232;
+  --bs-secondary-color: rgba(227, 238, 232, 0.7);
+  --bs-secondary-bg: #203129;
+  --bs-tertiary-bg: #192620;
+  --bs-border-color: var(--sakavet-border);
+  --bs-card-bg: var(--sakavet-surface);
+  --bs-focus-ring-color: rgba(77, 168, 133, 0.35);
+}
+
 html {
   font-size: 14px;
   position: relative;
@@ -16,36 +79,195 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Bootstrap birincil buton, form ve gezinme bileşenlerinin yeşil tema uyumu */
+.btn-primary {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: var(--sakavet-primary);
+  --bs-btn-border-color: var(--sakavet-primary);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--sakavet-primary-hover);
+  --bs-btn-hover-border-color: var(--sakavet-primary-hover);
+  --bs-btn-focus-shadow-rgb: var(--sakavet-primary-rgb);
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--sakavet-primary-active);
+  --bs-btn-active-border-color: var(--sakavet-primary-active);
+  --bs-btn-disabled-color: #ffffff;
+  --bs-btn-disabled-bg: var(--sakavet-primary);
+  --bs-btn-disabled-border-color: var(--sakavet-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--sakavet-primary);
+  --bs-btn-border-color: var(--sakavet-primary);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--sakavet-primary);
+  --bs-btn-hover-border-color: var(--sakavet-primary);
+  --bs-btn-focus-shadow-rgb: var(--sakavet-primary-rgb);
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--sakavet-primary-active);
+  --bs-btn-active-border-color: var(--sakavet-primary-active);
+  --bs-btn-disabled-color: var(--sakavet-primary);
+  --bs-btn-disabled-border-color: var(--sakavet-primary);
+}
+
+[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-color: #0e1c16;
+  --bs-btn-hover-color: #0e1c16;
+  --bs-btn-active-color: #0e1c16;
+  font-weight: 500;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+  --bs-btn-color: #7bd1ae;
+  --bs-btn-border-color: #4da885;
+  --bs-btn-hover-color: #0e1c16;
+  --bs-btn-active-color: #0e1c16;
+}
+
+.form-check-input:checked {
+  background-color: var(--sakavet-primary);
+  border-color: var(--sakavet-primary);
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+  background-color: var(--sakavet-primary);
+}
+
+.progress-bar {
+  background-color: var(--sakavet-primary);
+}
+
 .btn:focus,
 .btn:active:focus,
 .btn-link.nav-link:focus,
 .form-control:focus,
+.form-select:focus,
 .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem var(--bs-body-bg), 0 0 0 0.25rem #258cfb;
+  border-color: var(--sakavet-primary);
+  box-shadow: 0 0 0 0.1rem var(--bs-body-bg), 0 0 0 0.25rem rgba(var(--sakavet-primary-rgb), 0.35);
 }
 
-.form-floating>.form-control-plaintext::placeholder,
-.form-floating>.form-control::placeholder {
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
 }
 
-.form-floating>.form-control-plaintext:focus::placeholder,
-.form-floating>.form-control:focus::placeholder {
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
 
-/* Tema geçiş butonu ve karanlık tema ince ayarları */
+/* Kart, üst menü ve tema geçiş butonu ince ayarları */
+.card {
+  background-color: var(--sakavet-surface);
+  border-color: var(--sakavet-border);
+}
+
+.navbar {
+  border-bottom-color: var(--sakavet-border) !important;
+}
+
+/* Masaüstünde fare üzerine gelince boşluksuz ve akıcı açılan üst menü listeleri */
+.sakavet-navbar .nav-link {
+  border-radius: 0.45rem;
+  padding-inline: 0.75rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sakavet-navbar .nav-link:hover {
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+}
+
+.sakavet-navbar .dropdown-menu {
+  border-color: var(--sakavet-border);
+  background-color: var(--sakavet-surface);
+  border-radius: 0.6rem;
+  padding: 0.35rem;
+  min-width: 12.5rem;
+}
+
+.sakavet-navbar .dropdown-item {
+  border-radius: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.94rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sakavet-navbar .dropdown-item:hover,
+.sakavet-navbar .dropdown-item:focus {
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+}
+
+@media (min-width: 768px) {
+  .nav-hover-dropdown {
+    position: relative;
+  }
+
+  .nav-hover-dropdown > .dropdown-menu {
+    display: block;
+    top: 100%;
+    margin-top: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+    pointer-events: none;
+  }
+
+  .nav-hover-dropdown:hover > .dropdown-menu,
+  .nav-hover-dropdown:focus-within > .dropdown-menu,
+  .nav-hover-dropdown > .dropdown-menu.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
 .theme-toggle-btn {
   min-width: 108px;
 }
 
-[data-bs-theme="dark"] .card {
-  border-color: rgba(255, 255, 255, 0.12);
+/* Rol bazlı ana sayfa kart ve takvim vurguları */
+.dashboard-hero {
+  background: linear-gradient(135deg, var(--bs-primary-bg-subtle) 0%, var(--bs-tertiary-bg) 100%);
+  border-color: var(--bs-primary-border-subtle) !important;
 }
 
-[data-bs-theme="dark"] .navbar {
-  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+.dashboard-stat-card {
+  border-left: 4px solid var(--sakavet-primary);
+}
+
+.today-schedule-row {
+  background-color: var(--bs-primary-bg-subtle) !important;
+}
+
+.table-surface th {
+  background-color: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+.pet-avatar-mini {
+  width: 56px;
+  height: 56px;
+  border-radius: 0.5rem;
+  background-color: var(--bs-secondary-bg);
+  border: 1px solid var(--sakavet-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pet-avatar-mini img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 /* Evcil hayvan fotoğraflarının kırpılmadan çerçeveye tam sığması için stiller */

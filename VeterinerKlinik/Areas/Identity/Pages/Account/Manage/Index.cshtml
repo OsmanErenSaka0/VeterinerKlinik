@@ -1,0 +1,43 @@
+@page
+@model VeterinerKlinik.Areas.Identity.Pages.Account.Manage.IndexModel
+@{
+    ViewData["Title"] = "Profil Bilgileri";
+    ViewData["ActivePage"] = VeterinerKlinik.Areas.Identity.Pages.Account.Manage.ManageNavPages.Index;
+}
+
+<h4 class="mb-3">@ViewData["Title"]</h4>
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<form id="profile-form" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Kullanıcı Adı / E-posta</label>
+        <input value="@Model.KullaniciAdi" class="form-control" disabled />
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Input.Ad" class="form-label"></label>
+            <input asp-for="Input.Ad" class="form-control" />
+            <span asp-validation-for="Input.Ad" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Input.Soyad" class="form-label"></label>
+            <input asp-for="Input.Soyad" class="form-control" />
+            <span asp-validation-for="Input.Soyad" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Input.PhoneNumber" class="form-label"></label>
+        <input asp-for="Input.PhoneNumber" class="form-control" placeholder="05XX XXX XX XX" />
+        <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+    </div>
+
+    <button id="update-profile-button" type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

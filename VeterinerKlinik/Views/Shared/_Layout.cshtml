@@ -1,10 +1,18 @@
+@{
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var aktifAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var calismaSaatlerimAktif = aktifController == "Veterinerler" && aktifAction == "CalismaSaatlerim";
+    var klinikAktif = !calismaSaatlerimAktif && aktifController is "Hizmetler" or "Veterinerler" or "Klinik";
+    var hastaRandevuAktif = calismaSaatlerimAktif || aktifController is "Randevular" or "Uyeler" or "AsiTakvimi" or "EvcilHayvanlar";
+    var yonetimAktif = aktifController is "Raporlar" or "McpBilgi";
+}
 <!DOCTYPE html>
 <html lang="tr" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - SakaVet</title>
-    <link rel="icon" type="image/png" href="~/images/sakavet-logo-light.png" />
+    <link rel="icon" type="image/png" href="~/images/sakavet-logo-light.png" asp-append-version="true" />
     <script>
         // Sayfa çizilmeden önce kayıtlı temayı uygula (beyaz parlamayı önler).
         (function () {
@@ -21,72 +29,88 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm bg-body-tertiary border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold text-primary d-inline-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
-                    <img src="~/images/sakavet-logo-light.png" alt="SakaVet" class="brand-logo brand-logo-light" />
-                    <img src="~/images/sakavet-logo-dark.png" alt="SakaVet" class="brand-logo brand-logo-dark" />
+        <nav class="navbar navbar-expand-md bg-body-tertiary border-bottom shadow-sm mb-3 sakavet-navbar">
+            <div class="container">
+                <a class="navbar-brand fw-bold text-primary d-inline-flex align-items-center gap-2 me-4" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/sakavet-logo-light.png" asp-append-version="true" alt="SakaVet" class="brand-logo brand-logo-light" />
+                    <img src="~/images/sakavet-logo-dark.png" asp-append-version="true" alt="SakaVet" class="brand-logo brand-logo-dark" />
                     <span>SakaVet</span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaNavMenu" aria-controls="anaNavMenu"
                         aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between align-items-center">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                <div class="navbar-collapse collapse justify-content-between align-items-center" id="anaNavMenu">
+                    <ul class="navbar-nav align-items-md-center gap-md-1">
+                        @* Fare üzerine gelince açılan Klinik menüsü *@
+                        <li class="nav-item dropdown nav-hover-dropdown">
+                            <a class="nav-link dropdown-toggle @(klinikAktif ? "active fw-semibold text-primary" : "")"
+                               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Klinik
+                            </a>
+                            <ul class="dropdown-menu shadow-sm">
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Hizmetler" asp-action="Index">Hizmetlerimiz</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Veterinerler" asp-action="Index">Hekimlerimiz</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Klinik" asp-action="Index">Klinik Bilgileri</a></li>
+                            </ul>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Hizmetler" asp-action="Index">Hizmetlerimiz</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Veterinerler" asp-action="Index">Hekimlerimiz</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Klinik" asp-action="Index">Klinik</a>
-                        </li>
+
                         @if (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Veteriner))
                         {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Uyeler" asp-action="Index">Üyeler</a>
+                            @* Yönetici ve veteriner için Hasta & Randevu açılır menüsü *@
+                            <li class="nav-item dropdown nav-hover-dropdown">
+                                <a class="nav-link dropdown-toggle @(hastaRandevuAktif ? "active fw-semibold text-primary" : "")"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Hasta &amp; Randevu
+                                </a>
+                                <ul class="dropdown-menu shadow-sm">
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Randevular" asp-action="Index">Randevular</a></li>
+                                    @if (User.IsInRole(AppRoles.Veteriner))
+                                    {
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Veterinerler" asp-action="CalismaSaatlerim">Çalışma Saatlerim</a></li>
+                                    }
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Uyeler" asp-action="Index">Üyeler ve Hastalar</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="AsiTakvimi" asp-action="Index">Aşı Takvimi</a></li>
+                                </ul>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index">Randevular</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="AsiTakvimi" asp-action="Index">Aşı Takvimi</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Raporlar" asp-action="Index">Raporlar</a>
+
+                            @* Yönetici ve veteriner için Raporlar & MCP açılır menüsü *@
+                            <li class="nav-item dropdown nav-hover-dropdown">
+                                <a class="nav-link dropdown-toggle @(yonetimAktif ? "active fw-semibold text-primary" : "")"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    @(User.IsInRole(AppRoles.Admin) ? "Yönetim" : "Analiz & MCP")
+                                </a>
+                                <ul class="dropdown-menu shadow-sm">
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Raporlar" asp-action="Index">Raporlar</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="McpBilgi" asp-action="Index">MCP Sunucusu</a></li>
+                                </ul>
                             </li>
                         }
                         else if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+                            @* Üye için İşlemlerim açılır menüsü *@
+                            <li class="nav-item dropdown nav-hover-dropdown">
+                                <a class="nav-link dropdown-toggle @(hastaRandevuAktif ? "active fw-semibold text-primary" : "")"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    İşlemlerim
+                                </a>
+                                <ul class="dropdown-menu shadow-sm">
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Randevular" asp-action="Index">Randevularım</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Randevular" asp-action="Create">Yeni Randevu Al</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="AsiTakvimi" asp-action="Index">Aşı Takvimi</a></li>
+                                </ul>
                             </li>
+
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index">Randevularım</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="AsiTakvimi" asp-action="Index">Aşı Takvimi</a>
-                            </li>
-                        }
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="McpBilgi" asp-action="Index">MCP</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(AppRoles.Veteriner))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-success fw-semibold" asp-area="" asp-controller="Veterinerler" asp-action="CalismaSaatlerim">Çalışma Saatlerim</a>
+                                <a class="nav-link @(aktifController == "McpBilgi" ? "active fw-semibold text-primary" : "")"
+                                   asp-area="" asp-controller="McpBilgi" asp-action="Index">MCP</a>
                             </li>
                         }
                     </ul>
-                    <div class="d-flex align-items-center gap-2">
+
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
                         <button id="themeToggleBtn" type="button" class="btn btn-sm btn-outline-secondary theme-toggle-btn" aria-pressed="false">
                             🌙 Karanlık
                         </button>

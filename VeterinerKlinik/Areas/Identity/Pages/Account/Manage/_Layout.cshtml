@@ -1,0 +1,29 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <h2 class="mb-1">Hesap Ayarları</h2>
+    <p class="text-muted small mb-0">Profil bilgilerinizi, e-posta adresinizi ve şifrenizi buradan yönetebilirsiniz.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body p-2">
+                <partial name="_ManageNav" />
+            </div>
+        </div>
+    </div>
+    <div class="col-md-9">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}
