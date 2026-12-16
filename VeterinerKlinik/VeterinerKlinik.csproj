@@ -17,4 +17,9 @@
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Watch Remove="wwwroot\uploads\**" />
+    <Content Remove="wwwroot\uploads\**" />
+  </ItemGroup>
+
 </Project>

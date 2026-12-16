@@ -1,0 +1,76 @@
+@model Veteriner
+@{
+    var pasifeAliniyor = Model.AktifMi;
+    ViewData["Title"] = pasifeAliniyor ? "Veteriner Hekimi Pasife Al" : "Veteriner Hekimi Aktifleştir";
+    var toplamRandevu = (int)(ViewBag.ToplamRandevuSayisi ?? 0);
+    var aktifRandevu = (int)(ViewBag.AktifRandevuSayisi ?? 0);
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm @(pasifeAliniyor ? "border-warning" : "border-success")">
+            <div class="card-body p-4">
+                <span class="badge @(pasifeAliniyor ? "bg-warning text-dark" : "bg-success") mb-2">
+                    @(pasifeAliniyor ? "Pasife Alma İşlemi" : "Yeniden Aktifleştirme")
+                </span>
+
+                <h2 class="card-title mb-3">@ViewData["Title"]</h2>
+
+                @if (pasifeAliniyor)
+                {
+                    <p>
+                        <strong>Dr. @Model.User?.AdSoyad</strong> kaydını pasif duruma almak istediğinize emin misiniz?
+                    </p>
+                    <p class="text-muted small">
+                        Geçmiş muayene ve randevu verilerinin bütünlüğünü korumak için veteriner hekim kayıtları veritabanından tamamen silinmez.
+                        Pasife alınan hekim yeni randevu seçimlerinde listelenmez; istediğiniz zaman tekrar aktifleştirebilirsiniz.
+                    </p>
+                }
+                else
+                {
+                    <p>
+                        <strong>Dr. @Model.User?.AdSoyad</strong> kaydını tekrar aktif duruma almak istediğinize emin misiniz?
+                    </p>
+                    <p class="text-muted small">
+                        Aktifleştirilen hekim, tanımlı hizmet ve çalışma saatleriyle birlikte yeniden randevu seçimlerinde görünür hale gelir.
+                    </p>
+                }
+
+                <dl class="row bg-body-tertiary rounded p-3 mb-4 small">
+                    <dt class="col-sm-5 text-muted">Uzmanlık Alanı</dt>
+                    <dd class="col-sm-7 mb-2">@Model.UzmanlikAlani</dd>
+                    <dt class="col-sm-5 text-muted">E-posta</dt>
+                    <dd class="col-sm-7 mb-2">@Model.User?.Email</dd>
+                    <dt class="col-sm-5 text-muted">Mevcut Durum</dt>
+                    <dd class="col-sm-7 mb-2">
+                        <span class="badge @(Model.AktifMi ? "bg-success" : "bg-secondary")">
+                            @(Model.AktifMi ? "Aktif" : "Pasif")
+                        </span>
+                    </dd>
+                    <dt class="col-sm-5 text-muted">Kayıtlı Randevu</dt>
+                    <dd class="col-sm-7 mb-0">
+                        @toplamRandevu toplam@(aktifRandevu > 0 ? $" ({aktifRandevu} bekleyen / onaylı)" : "")
+                    </dd>
+                </dl>
+
+                @if (pasifeAliniyor && aktifRandevu > 0)
+                {
+                    <div class="alert alert-warning small mb-4">
+                        Bu hekime ait <strong>@aktifRandevu</strong> adet onaylı veya bekleyen randevu bulunuyor.
+                        Hekim pasife alınsa bile mevcut randevu kayıtları silinmez ve yönetim ekranından takip edilebilir.
+                    </div>
+                }
+
+                <form asp-action="DurumDegistirOnay" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn @(pasifeAliniyor ? "btn-warning" : "btn-success")">
+                            @(pasifeAliniyor ? "Evet, Pasife Al" : "Evet, Aktifleştir")
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

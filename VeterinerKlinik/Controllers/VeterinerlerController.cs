@@ -287,8 +287,9 @@ namespace VeterinerKlinik.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // Veteriner hekimi tamamen silmek yerine pasife alma veya tekrar aktifleştirme onay ekranını gösterir.
         [Authorize(Roles = AppRoles.Admin)]
-        public async Task<IActionResult> Delete(int? id)
+        public async Task<IActionResult> DurumDegistir(int? id)
         {
             if (id == null)
             {
@@ -305,34 +306,37 @@ namespace VeterinerKlinik.Controllers
                 return NotFound();
             }
 
+            ViewBag.ToplamRandevuSayisi = await context.Randevular.CountAsync(r => r.VeterinerId == veteriner.Id);
+            ViewBag.AktifRandevuSayisi = await context.Randevular.CountAsync(r =>
+                r.VeterinerId == veteriner.Id &&
+                (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi));
+
             return View(veteriner);
         }
 
-        [HttpPost, ActionName("Delete")]
+        // Veteriner hekim kaydını geçmiş randevuları koruyarak pasife alır veya yeniden aktifleştirir.
+        [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = AppRoles.Admin)]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DurumDegistirOnay(int id)
         {
-            var veteriner = await context.Veterinerler.FindAsync(id);
+            var veteriner = await context.Veterinerler
+                .Include(v => v.User)
+                .FirstOrDefaultAsync(v => v.Id == id);
+
             if (veteriner == null)
             {
                 return NotFound();
             }
 
-            // Geçmiş veya aktif randevusu bulunan hekimi silmek yerine pasife al.
-            var hasAppointments = await context.Randevular.AnyAsync(r => r.VeterinerId == id);
-            if (hasAppointments)
-            {
-                veteriner.AktifMi = false;
-                await context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Bu hekime ait randevular bulunduğu için silinmedi, pasif duruma alındı.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            context.Veterinerler.Remove(veteriner);
+            veteriner.AktifMi = !veteriner.AktifMi;
             await context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Veteriner hekim kaydı silindi.";
+            var adSoyad = veteriner.User?.AdSoyad ?? "Veteriner hekim";
+            TempData["SuccessMessage"] = veteriner.AktifMi
+                ? $"Dr. {adSoyad} tekrar aktif duruma alındı ve randevu seçimlerinde görünür hale geldi."
+                : $"Dr. {adSoyad} pasif duruma alındı. Geçmiş randevu kayıtları korundu ve yeni randevu seçimlerinden gizlendi.";
+
             return RedirectToAction(nameof(Index));
         }
 

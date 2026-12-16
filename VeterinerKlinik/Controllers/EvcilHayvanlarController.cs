@@ -16,8 +16,8 @@ namespace VeterinerKlinik.Controllers
     {
         private const string UploadRelativeFolder = "/uploads/evcil-hayvanlar/";
         private const long MaxPhotoBytes = 5 * 1024 * 1024;
-        private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
-        private static readonly string[] AllowedContentTypes = ["image/jpeg", "image/png", "image/webp"];
+        private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".jfif", ".png", ".webp", ".gif"];
+        private static readonly string[] AllowedContentTypes = ["image/jpeg", "image/pjpeg", "image/jfif", "image/png", "image/webp", "image/gif"];
 
         // Üye yalnızca kendi hayvanlarını; Admin ve Veteriner tüm kayıtları (arama filtresiyle) görebilir.
         public async Task<IActionResult> Index(string? arama, string? tur)
@@ -78,6 +78,7 @@ namespace VeterinerKlinik.Controllers
 
             var hayvan = await context.EvcilHayvanlar
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(e => e.Sahip)
                 .Include(e => e.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
                 .Include(e => e.Randevular.OrderByDescending(r => r.BaslangicTarihiSaati))
@@ -147,7 +148,20 @@ namespace VeterinerKlinik.Controllers
             string? savedPhotoPath = null;
             if (model.Fotograf != null && model.Fotograf.Length > 0)
             {
-                savedPhotoPath = await SaveFotografAsync(model.Fotograf);
+                try
+                {
+                    savedPhotoPath = await SaveFotografAsync(model.Fotograf);
+                }
+                catch (IOException)
+                {
+                    ModelState.AddModelError(nameof(model.Fotograf), "Fotoğraf diske kaydedilirken geçici bir sorun oluştu. Lütfen tekrar deneyiniz.");
+                    if (isAdmin)
+                    {
+                        model.Uyeler = await GetUyeSecenekleriAsync(model.SahipId);
+                    }
+
+                    return View(model);
+                }
             }
 
             var hayvan = new EvcilHayvan
@@ -267,11 +281,26 @@ namespace VeterinerKlinik.Controllers
             hayvan.DogumTarihi = model.DogumTarihi;
             hayvan.Kilo = model.Kilo;
 
-            // Yeni fotoğraf yüklendiyse eskisini silip yenisini kaydet; kaldırma işaretliyse sil.
+            // Yeni fotoğraf yüklendiyse yenisini kaydet ve eski dosyayı güvenli şekilde temizle.
             if (model.Fotograf != null && model.Fotograf.Length > 0)
             {
                 var eskiYol = hayvan.FotografYolu;
-                hayvan.FotografYolu = await SaveFotografAsync(model.Fotograf);
+                try
+                {
+                    hayvan.FotografYolu = await SaveFotografAsync(model.Fotograf);
+                }
+                catch (IOException)
+                {
+                    ModelState.AddModelError(nameof(model.Fotograf), "Fotoğraf diske kaydedilirken geçici bir sorun oluştu. Lütfen tekrar deneyiniz.");
+                    model.MevcutFotografYolu = hayvan.FotografYolu;
+                    if (isAdmin)
+                    {
+                        model.Uyeler = await GetUyeSecenekleriAsync(model.SahipId ?? hayvan.SahipId);
+                    }
+
+                    return View(model);
+                }
+
                 DeleteFotografIfLocal(eskiYol);
             }
             else if (model.FotografSil && !string.IsNullOrWhiteSpace(hayvan.FotografYolu))
@@ -295,6 +324,7 @@ namespace VeterinerKlinik.Controllers
 
             var hayvan = await context.EvcilHayvanlar
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(e => e.Sahip)
                 .FirstOrDefaultAsync(e => e.Id == id);
 
@@ -388,23 +418,37 @@ namespace VeterinerKlinik.Controllers
                 ModelState.AddModelError(nameof(model.Fotograf), "Fotoğraf boyutu en fazla 5 MB olabilir.");
             }
 
-            var ext = Path.GetExtension(model.Fotograf.FileName).ToLowerInvariant();
-            if (!AllowedExtensions.Contains(ext) || !AllowedContentTypes.Contains(model.Fotograf.ContentType.ToLowerInvariant()))
+            var ext = Path.GetExtension(model.Fotograf.FileName ?? string.Empty).ToLowerInvariant();
+            var contentType = (model.Fotograf.ContentType ?? string.Empty).ToLowerInvariant();
+            var contentTypeGecerli = string.IsNullOrWhiteSpace(contentType) ||
+                                     contentType == "application/octet-stream" ||
+                                     AllowedContentTypes.Contains(contentType);
+
+            if (!AllowedExtensions.Contains(ext) || !contentTypeGecerli)
             {
-                ModelState.AddModelError(nameof(model.Fotograf), "Yalnızca JPG, PNG veya WEBP formatında fotoğraf yükleyebilirsiniz.");
+                ModelState.AddModelError(nameof(model.Fotograf), "Yalnızca JPG, PNG, WEBP veya GIF formatında fotoğraf yükleyebilirsiniz.");
             }
         }
 
         private async Task<string> SaveFotografAsync(IFormFile file)
         {
-            var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
-            var uploadDir = Path.Combine(webHostEnvironment.WebRootPath, "uploads", "evcil-hayvanlar");
+            var ext = Path.GetExtension(file.FileName ?? string.Empty).ToLowerInvariant();
+            if (ext == ".jfif")
+            {
+                ext = ".jpg";
+            }
+
+            var webRoot = string.IsNullOrWhiteSpace(webHostEnvironment.WebRootPath)
+                ? Path.Combine(webHostEnvironment.ContentRootPath, "wwwroot")
+                : webHostEnvironment.WebRootPath;
+
+            var uploadDir = Path.Combine(webRoot, "uploads", "evcil-hayvanlar");
             Directory.CreateDirectory(uploadDir);
 
             var fileName = $"{Guid.NewGuid():N}{ext}";
             var fullPath = Path.Combine(uploadDir, fileName);
 
-            await using var stream = new FileStream(fullPath, FileMode.Create);
+            await using var stream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.Read);
             await file.CopyToAsync(stream);
 
             return $"{UploadRelativeFolder}{fileName}";
@@ -417,11 +461,26 @@ namespace VeterinerKlinik.Controllers
                 return;
             }
 
-            var fileName = Path.GetFileName(relativePath);
-            var fullPath = Path.Combine(webHostEnvironment.WebRootPath, "uploads", "evcil-hayvanlar", fileName);
-            if (System.IO.File.Exists(fullPath))
+            try
             {
-                System.IO.File.Delete(fullPath);
+                var webRoot = string.IsNullOrWhiteSpace(webHostEnvironment.WebRootPath)
+                    ? Path.Combine(webHostEnvironment.ContentRootPath, "wwwroot")
+                    : webHostEnvironment.WebRootPath;
+
+                var fileName = Path.GetFileName(relativePath);
+                var fullPath = Path.Combine(webRoot, "uploads", "evcil-hayvanlar", fileName);
+                if (System.IO.File.Exists(fullPath))
+                {
+                    System.IO.File.Delete(fullPath);
+                }
+            }
+            catch (IOException)
+            {
+                // Eski dosya geçici olarak OneDrive veya başka bir işlem tarafından kilitliyse güncelleme akışını kesme.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Dosya silme izni geçici olarak engellendiyse yeni fotoğraf kaydını koru.
             }
         }
 

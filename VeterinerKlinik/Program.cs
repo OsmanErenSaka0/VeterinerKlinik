@@ -81,7 +81,10 @@ builder.Services.AddMcpServer()
 
 builder.Services.AddScoped<IRandevuService, RandevuService>();
 builder.Services.AddScoped<IAsiTakvimiService, AsiTakvimiService>();
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.ModelBinderProviders.Insert(0, new FlexibleDecimalModelBinderProvider());
+});
 
 var app = builder.Build();
 

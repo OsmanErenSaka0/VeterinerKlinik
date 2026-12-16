@@ -39,6 +39,10 @@
                 @if (isAdmin)
                 {
                     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Hekimi Düzenle</a>
+                    <a asp-action="DurumDegistir" asp-route-id="@Model.Id"
+                       class="btn btn-sm @(Model.AktifMi ? "btn-outline-warning" : "btn-outline-success")">
+                        @(Model.AktifMi ? "Pasife Al" : "Aktifleştir")
+                    </a>
                 }
                 <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
             </div>

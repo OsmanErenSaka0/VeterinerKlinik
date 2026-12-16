@@ -20,6 +20,7 @@ namespace VeterinerKlinik.Controllers
 
             var query = context.Users
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Where(u => uyeIdler.Contains(u.Id))
                 .Include(u => u.EvcilHayvanlar.OrderBy(e => e.Ad))
                     .ThenInclude(e => e.AsiKayitlari)
